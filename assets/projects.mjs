@@ -65,8 +65,8 @@ export const projects = [
     result: 'The selected augmented plain CNN classified 3,958 of 4,050 held-out images correctly: 97.73% accuracy and 0.9767 macro F1. Skip connections and dropout did not improve validation accuracy in this run.',
     limit: 'One seed and a random image split. Similar or nearby scenes can cross partitions, so the score does not establish performance in a new region. Adapted from Xiaojiang Li’s course notebook.',
     role: 'Experimental comparisons, validation-based selection, evaluation, and error analysis.',
-    demo: 'https://freddie999.github.io/MUSA-5080-portfolio/projects.html#land-cover', code: 'https://github.com/Freddie999/ai-urban-sustainability/blob/main/Homework4.ipynb',
-    source: 'https://github.com/Freddie999/ai-urban-sustainability/blob/main/Homework4.ipynb'
+    demo: 'https://freddie999.github.io/MUSA-5080-portfolio/projects.html#land-cover', code: 'https://github.com/Freddie999/ai-urban-sustainability/blob/ecc64f61430f64dc35745a7b80527734ce6bf45c/Homework4.ipynb',
+    source: 'https://github.com/Freddie999/ai-urban-sustainability/blob/ecc64f61430f64dc35745a7b80527734ce6bf45c/Homework4.ipynb'
   },
   {
     id: 'terrain-explorer', title: 'Terrain-aware route explorer', short: 'There is more to a route than distance.',
