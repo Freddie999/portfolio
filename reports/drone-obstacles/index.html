@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Finding drone obstacles in aerial imagery and measuring their heights from shadows: method, results and limitations.">
+<title>Finding and Measuring Drone Obstacles · Frederick Abalo</title>
+<style>
+/* VOICE: a plain technical write-up, calm and factual
+   IDEA: a project report page, conclusion first
+   PICTURE: the Atlanta outcome map, then the result charts
+   COLOUR and TYPE: white ground, ink text, one orange accent; system sans
+   LAYOUT: one readable column, figures full width of the column */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#14212b,#e8ecef);--soft:light-dark(#4a5560,#a9b3ba);--line:light-dark(#e3e1da,#2c3a44);--accent:light-dark(#b04e12,#f5a766);--fig:light-dark(#f6f5f0,#f6f5f0)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Arial,sans-serif}
+main{max-width:860px;margin:0 auto;padding:clamp(28px,5vw,64px) max(5vw,18px) 80px}
+a{color:var(--accent)}
+.back{font-size:14px;text-decoration:none}
+.eyebrow{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:40px 0 6px;font-weight:600}
+h1{font-size:clamp(30px,4.4vw,44px);line-height:1.08;margin:14px 0 12px;text-wrap:balance}
+h2{font-size:26px;line-height:1.2;margin:4px 0 12px;text-wrap:balance}
+.deck{font-size:19px;color:var(--soft);margin:0 0 24px}
+.key{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:24px 0}
+.key div{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.key b{display:block;font-size:30px;line-height:1.1}
+.key span{font-size:14px;color:var(--soft)}
+figure{margin:22px 0}
+figure img{width:100%;height:auto;display:block;border-radius:10px;background:var(--fig)}
+figcaption{font-size:14px;color:var(--soft);margin-top:8px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+ul{padding-left:22px}li{margin:6px 0}
+.note{font-size:14px;color:var(--soft);border-top:1px solid var(--line);margin-top:48px;padding-top:16px}
+@media(max-width:600px){.key,.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../../work/drone-obstacles/">← Case study</a>
+<p class="eyebrow">Machine learning · Academic project · November 2026</p>
+<h1>Finding and Measuring Drone Obstacles</h1>
+<p class="deck">Detection and shadow-based heights from aerial imagery</p>
+
+<div class="key">
+<div><b>83–92%</b><span>of obstacles found (recall) at 2 false positives per km², five test areas</span></div>
+<div><b>1.3</b><span>false positives per km² across 91 km² of Atlanta, every alert reviewed</span></div>
+<div><b>11%</b><span>median height error against 216 FAA heights when the shadow is clear</span></div>
+</div>
+
+<figure><img src="atlanta_map.jpg" alt="Map of south-east Atlanta: 60 real obstacles as orange dots, 35 unsure poles as grey circles, 49 false positives as grey crosses" width="1400" height="1284" loading="lazy"><figcaption>South-east Atlanta, a city the model never trained on: every place it flagged at the default setting, reviewed by eye. Orange: real obstacle (60) · grey circle: unsure, mostly tall roadside poles (35) · ×: false positive (49). Basemap © OpenStreetMap contributors.</figcaption></figure>
+
+<p class="eyebrow" id="question">01 / Question</p>
+<h2>Can a pretrained detector find tall structures from above, in cities it has never seen?</h2>
+<p>Drones on low routes treat anything about 30 m or taller as a hazard, and obstacle lists miss new structures. I looked for seven kinds: light masts, communication towers, power transmission towers, lightning rods, stacks and steeples, storage tanks, and whole substations. The target, set before training: find 90% of them while raising no more than 2 false positives per square kilometre.</p>
+
+<p class="eyebrow" id="data">02 / Data</p>
+<h2>Train, validate and test in different places</h2>
+<p>Nearmap vertical imagery at 3–4 cm per pixel. Labels started from an inventory of known tall structures: a script drafted a box around each one, and I reviewed about 3,200 images by hand in CVAT, tightening boxes to the structure, adding missed ones and fixing types. Real structures missing from the inventory became “ignore” regions rather than errors.</p>
+<ul>
+<li><b>Training:</b> 3,124 scenes in six cities. <b>Validation:</b> 856 scenes in five other cities; no city is split between the two.</li>
+<li><b>Tests:</b> areas never trained on, including new cities (Atlanta, winter Birmingham and Richmond), suburbs held out near a validation city, and held-out light-mast regions kept at least 500 m from training tiles.</li>
+<li>Every setting was chosen on validation; the test areas were never used for tuning.</li>
+</ul>
+
+<p class="eyebrow" id="method">03 / Method</p>
+<h2>Find, check, then measure</h2>
+<ul>
+<li><b>Find.</b> A Deformable DETR detector (ResNet-50 backbone) scans each 128 m scene, shrunk to about 12 cm per pixel, and proposes boxes.</li>
+<li><b>Check.</b> A ResNet-50 checker goes back to the original imagery for every box: an 18 m close-up at about 6 cm per pixel and a 54 m view for context. Detector and checker scores are combined, and one cut-off sets the false-positive rate.</li>
+<li><b>Measure.</b> Height = shadow length × tan(sun elevation). The shadow direction comes from thin shadows nearby and the object’s own; the sun’s elevation comes from its path on the survey’s capture dates.</li>
+</ul>
+<div class="two">
+<figure><img src="det_loss.png" alt="Detector training: training loss falls from 0.78 to 0.63 over 16 epochs while validation loss stays flat near 0.87 to 0.90" width="1610" height="1051" loading="lazy"><figcaption>Training loss kept falling while validation loss stayed flat, so the epoch was picked by what it finds, not by loss.</figcaption></figure>
+<figure><img src="det_found.png" alt="Detector alone on validation: obstacles found per epoch at 2 and 5 false positives per km2; epoch 13 kept at 76 percent" width="1563" height="1051" loading="lazy"><figcaption>Epoch 13 found the most on validation (detector alone: 76%). The checker lifts the full system to 88%.</figcaption></figure>
+</div>
+<figure><img src="chk_ap.png" alt="Average precision on held-out alerts: detector alone 80 to 90 percent, checker alone 97 percent, combined 97 to 98 percent" width="1774" height="1017" loading="lazy"><figcaption>Why two stages: on held-out alerts, combining detector and checker beats either alone.</figcaption></figure>
+
+<p class="eyebrow" id="results">04 / Results</p>
+<h2>It finds 83–92% of obstacles at 2 false positives per km²</h2>
+<figure><img src="final_by_test.png" alt="Obstacles found at 2 false positives per km2: fresh light-mast test 92 percent (interval 88 to 95), light-mast test 1 88, validation 88, Katy 84, Humble 83; target 90 percent" width="2329" height="1202" loading="lazy"><figcaption>Recall by test area. The fresh light-mast test was scored once; its cluster-bootstrap interval is 88–95%.</figcaption></figure>
+<div class="two">
+<figure><img src="tradeoff.png" alt="Trade-off on validation: recall rises from 78 percent at 0.5 false positives per km2 to 95 percent at 20" width="1459" height="1085" loading="lazy"><figcaption>Allow more false positives, find more: 92% at 5 per km² on validation.</figcaption></figure>
+<figure><img src="per_class.png" alt="Validation recall by class: communication towers 95 percent, storage tanks 91, power towers 87, light masts 83, stacks and steeples 67, lightning rods 53" width="2421" height="860" loading="lazy"><figcaption>By class on validation: thin and rare types are hardest.</figcaption></figure>
+</div>
+
+<p class="eyebrow" id="heights">05 / Heights</p>
+<h2>11% median error when the shadow is clear</h2>
+<div class="two">
+<figure><img src="shadow_diagram.png" alt="Diagram: height equals shadow length times the tangent of the sun's elevation" width="1130" height="799" loading="lazy"><figcaption>h = L × tan θ.</figcaption></figure>
+<figure><img src="heights_error_v3.png" alt="Median height error against 216 FAA heights: 11 percent for 25 clear shadows, 31 percent for the other 191, 30 percent overall" width="1552" height="1027" loading="lazy"><figcaption>Checked against 216 FAA-surveyed heights. Unclear readings fall back to the typical height for the type.</figcaption></figure>
+</div>
+<p>A reading counts as clear only when the shadow is on open ground, not cut off by the image edge, has an unambiguous direction, is not implausibly short, and comes from a survey photographed over a short enough window that the sun’s angle is known. “At least 30 m” calls were right 51 times out of 56.</p>
+
+<p class="eyebrow" id="limits">06 / What this does and doesn’t establish</p>
+<h2>Limitations</h2>
+<ul>
+<li>It misses about one obstacle in ten; lightning rods (about half found) and stacks and steeples (two in three) are hardest.</li>
+<li>It is not hands-free: 1–2 false positives per km², mostly roof vents, chimneys, backyard objects and tall roadside poles, so a person reviews every alert.</li>
+<li>Heights are only reliable from clear shadows (about one obstacle in nine in the FAA check); trees, image edges, low winter sun and multi-week surveys force a fallback to typical heights.</li>
+<li>The test areas are small and clustered, one person reviewed the alerts, inventory heights run high, and a single vertical snapshot cannot see cranes or new construction.</li>
+</ul>
+
+<p class="note">Tools: Python, PyTorch, Hugging Face Transformers (Deformable DETR), ResNet-50, rasterio, pyproj, CVAT, Google Colab (NVIDIA T4) and an Apple-silicon GPU. Imagery is not reproduced on this page; the map uses OpenStreetMap data.</p>
+</main>
+</body>
+</html>

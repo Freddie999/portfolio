@@ -1,4 +1,4 @@
-import { retrieve, selectionRequest, resolveSelection } from './knowledge.mjs?v=homework6-20261110';
+import { retrieve, selectionRequest, resolveSelection } from './knowledge.mjs?v=drone-obstacles-20261201';
 const dialog = document.querySelector('#assistant');
 if (dialog) {
   const input = document.querySelector('#chat-input');

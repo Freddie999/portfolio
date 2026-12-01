@@ -8,6 +8,8 @@ import { retrieve, selectionRequest } from '../assets/knowledge.mjs';
 test('Retrieval finds source-backed projects and declines unrelated questions',()=>{
   assert.equal(retrieve('How accurate was the EuroSAT land-cover classifier?')[0].id,'land-cover');
   assert.equal(retrieve('How did Homework 6 use U-Net segmentation?')[0].id,'land-cover-segmentation');
+  assert.equal(retrieve('How were drone obstacles detected from aerial imagery?')[0].id,'drone-obstacles');
+  assert.match(retrieve('How accurate were the shadow-based heights?')[0].text,/within a median 11% of FAA heights/);
   assert.match(retrieve('What happened to bare earth?')[0].text,/did not consistently improve bare earth/);
   assert.deepEqual(retrieve('What did Frederick learn from EuroSAT classification?').map(d=>d.id), ['land-cover']);
   assert.equal(retrieve('Rwanda healthcare access dashboard')[0].id,'healthcare-access');
