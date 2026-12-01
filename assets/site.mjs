@@ -1,4 +1,4 @@
-import './assistant.mjs?v=homework6-20261110';
+import './assistant.mjs?v=drone-obstacles-20261201';
 const menu = document.querySelector('.menu-toggle');
 menu?.addEventListener('click', () => {
   const expanded = menu.getAttribute('aria-expanded') === 'true';

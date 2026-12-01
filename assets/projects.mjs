@@ -1,5 +1,19 @@
 export const projects = [
   {
+    id: 'drone-obstacles', title: 'Finding drone obstacles from above', short: 'Find, check, then measure.',
+    domain: 'Machine learning', type: 'Academic project', tools: ['Python', 'PyTorch', 'Deformable DETR', 'ResNet-50', 'Rasterio'],
+    image: 'drone-obstacles.jpg', alt: 'Map of south-east Atlanta on an OpenStreetMap basemap with the places the model flagged: 60 real obstacles, 35 unsure roadside poles and 49 false positives.',
+    summary: 'A two-stage detector that finds tall structures in aerial imagery of cities it never saw, and estimates their heights from shadows.',
+    question: 'Can a pretrained detector find drone obstacles, such as light masts, towers, stacks, tanks and substations, from above in cities it has never seen, and say how tall they are?',
+    approach: 'For my course final project, I built a three-step system on Nearmap vertical imagery at 3–4 cm per pixel. A Deformable DETR detector scans each 128 m scene and proposes boxes; a ResNet-50 checker re-reads every box from the original imagery as an 18 m close-up and a 54 m context view; one cut-off on the combined score sets the false-positive rate. Labels were drafted from an inventory of known structures and reviewed by hand in CVAT across about 3,200 images. Training, validation and test areas never share ground: six training cities, five other validation cities, and held-out test areas. Heights come from shadow length and the sun’s elevation on the survey’s capture dates, checked against FAA-surveyed heights.',
+    result: 'At 2 false positives per km², the system found 83–92% of obstacles across five test areas, including 92% on a fresh light-mast test scored once (cluster-bootstrap interval 88–95%). On 91 km² of Atlanta, a city it never saw, every one of 144 flagged places was reviewed: 60 real obstacles, 35 unsure roadside poles and 49 false positives, or 1.3 false positives per km². When the shadow is clear, heights are within a median 11% of FAA heights; “at least 30 m” calls were right 51 of 56 times.',
+    limit: 'Recall is below the 90% target on four of five test areas, and lightning rods and steeples are the weakest classes. A person still has to review every alert. Clear shadows are a minority, about one obstacle in nine in the FAA check, so most heights fall back to the typical height for the type. Test areas are small and clustered, one person reviewed the alerts, inventory heights run high, and a single vertical snapshot cannot see cranes or new construction. Imagery is not reproduced in the public write-up.',
+    role: 'Problem framing and success target, label drafting and CVAT review, geographic data splits, detector training on Google Colab, checker design and training, score combination and cut-offs, shadow-based height estimation, evaluation against held-out areas and FAA heights, and review of every Atlanta alert.',
+    demo: 'https://freddie999.github.io/portfolio/reports/drone-obstacles/',
+    code: 'https://freddie999.github.io/portfolio/reports/drone-obstacles/#method',
+    source: 'https://freddie999.github.io/portfolio/reports/drone-obstacles/'
+  },
+  {
     id: 'land-cover-segmentation', title: 'Mapping Philadelphia, pixel by pixel', short: 'Seven classes. Separate geographic tests.',
     domain: 'Machine learning', type: 'Academic project', tools: ['Python', 'PyTorch', 'U-Net', 'Rasterio'],
     image: 'land-cover-segmentation.png', alt: 'A held-out Philadelphia tile shown as NAIP imagery, reference land-cover labels, and seven-class U-Net predictions, with a shared class legend.',
