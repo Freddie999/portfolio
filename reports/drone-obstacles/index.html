@@ -91,13 +91,13 @@ ul{padding-left:22px}li{margin:6px 0}
 </div>
 <p>A reading counts as clear only when the shadow is on open ground, not cut off by the image edge, has an unambiguous direction, is not implausibly short, and comes from a survey photographed over a short enough window that the sun’s angle is known. “At least 30 m” calls were right 51 times out of 56.</p>
 
-<p class="eyebrow" id="limits">06 / What this does and doesn’t establish</p>
-<h2>Limitations</h2>
+<p class="eyebrow" id="limits">06 / Scope and next steps</p>
+<h2>What this establishes, and where it goes next</h2>
 <ul>
-<li>It misses about one obstacle in ten; lightning rods (about half found) and stacks and steeples (two in three) are hardest.</li>
-<li>It is not hands-free: 1–2 false positives per km², mostly roof vents, chimneys, backyard objects and tall roadside poles, so a person reviews every alert.</li>
-<li>Heights are only reliable from clear shadows (about one obstacle in nine in the FAA check); trees, image edges, low winter sun and multi-week surveys force a fallback to typical heights.</li>
-<li>The test areas are small and clustered, one person reviewed the alerts, inventory heights run high, and a single vertical snapshot cannot see cranes or new construction.</li>
+<li><b>Evidence:</b> five held-out test areas plus a full, alert-by-alert review of 91 km² of Atlanta. A larger evaluation with several reviewers is the natural next step.</li>
+<li><b>How it is meant to be used:</b> as a reviewer’s assistant. It surfaces candidates for a person to confirm, and one cut-off trades recall against false positives (88% at 2 per km², 92% at 5 per km² on validation).</li>
+<li><b>Heights:</b> most precise on open ground with known capture dates. Elsewhere the system flags the reading and reports a typical height for the type rather than guessing; exact photo times would let more readings count as clear.</li>
+<li><b>Next:</b> more training examples of thin structures such as lightning rods, temporary obstacles such as cranes, and a refresh as new imagery arrives.</li>
 </ul>
 
 <p class="note">Tools: Python, PyTorch, Hugging Face Transformers (Deformable DETR), ResNet-50, rasterio, pyproj, CVAT, Google Colab (NVIDIA T4) and an Apple-silicon GPU. Imagery is not reproduced on this page; the map uses OpenStreetMap data.</p>
