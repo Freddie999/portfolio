@@ -47,7 +47,7 @@ ul{padding-left:22px}li{margin:6px 0}
 <div><b>11%</b><span>median height error against 216 FAA heights when the shadow is clear</span></div>
 </div>
 
-<figure><img src="atlanta_map.jpg" alt="Map of south-east Atlanta: 60 real obstacles as orange dots, 35 unsure poles as grey circles, 49 false positives as grey crosses" width="1400" height="1284" loading="lazy"><figcaption>South-east Atlanta, a city the model never trained on: every place it flagged at the default setting, reviewed by eye. Orange: real obstacle (60) · grey circle: unsure, mostly tall roadside poles (35) · ×: false positive (49). Basemap © OpenStreetMap contributors.</figcaption></figure>
+<figure><img src="atlanta_map.jpg" alt="Map of south-east Atlanta: 60 real obstacles as orange dots, 35 unsure poles as grey circles, 49 false positives as grey crosses" width="1400" height="1284" loading="lazy"><figcaption>South-east Atlanta, a city the model never trained on: every place it flagged at the default setting, checked by hand. Orange: confirmed obstacle (60) · grey circle: possible, mostly tall roadside poles (35) · ×: false alert (49). This area has no answer key, so the map shows what the system delivers in a new city; recall is measured on the labelled test areas below. Basemap © OpenStreetMap contributors.</figcaption></figure>
 
 <p class="eyebrow" id="question">01 / Question</p>
 <h2>Can a pretrained detector find tall structures from above, in cities it has never seen?</h2>
