@@ -2,9 +2,9 @@ const media = '../../reports/drone-obstacles/';
 const esc = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
 function figure({file, title, alt, caption, detectionCrop = false, id, eager = false}) {
-  const revisedScene = ['electrical-substation.jpg', 'storage-tank.jpg'].includes(file);
-  const url = media + file + (detectionCrop ? (revisedScene ? '?v=detection2' : '?v=detection1') : '');
-  const cropSize = file === 'electrical-substation.jpg' ? 3250 : 1500;
+  const versions = {'electrical-substation.jpg': 'detection3', 'storage-tank.jpg': 'detection2'};
+  const url = media + file + (detectionCrop ? `?v=${versions[file] || 'detection1'}` : '');
+  const cropSize = file === 'electrical-substation.jpg' ? 3222 : 1500;
   return `<figure class="study-figure"${id ? ` id="${id}"` : ''}>
     <a class="figure-trigger" href="${url}" aria-label="Enlarge ${esc(title)}">
       <img src="${url}" alt="${esc(alt)}" ${detectionCrop ? `width="${cropSize}" height="${cropSize}"` : ''} ${eager ? 'fetchpriority="high"' : 'loading="lazy"'}>
@@ -19,7 +19,7 @@ const examples = [
   ['light-mast.jpg','Light mast','Light pole on the edge of a baseball field.','79 confirmed alerts. The mast stands along the edge of a ball field.'],
   ['stack-or-steeple.jpg','Stack or steeple','A projection casts a shadow on a peaked roof.','11 confirmed alerts. This roof shows the steeple form of the combined class.'],
   ['storage-tank.jpg','Storage tank','One isolated circular tank with a storage tank detection box around its roof.','One of 15 confirmed tank alerts in Atlanta. This crop contains one saved detection, centered on the circular roof.'],
-  ['electrical-substation.jpg','Electrical substation','Two saved detections: a substation box over part of the yard and a separate transmission tower box to its left.','Atlanta’s only confirmed substation alert. Its 50.0 × 44.7 m box covers part of the yard. The smaller box marks a separately detected transmission tower. Both saved alerts in this frame are shown.'],
+  ['electrical-substation.jpg','Electrical substation','Full validation scene with the fenced substation visible, its predicted box in green and a communication-tower prediction in blue.','Validation scene. The green site box clears all four image edges and scored 0.433 against the 0.20 cutoff. The blue box is a communication-tower prediction. Lightning-rod candidates are excluded from this view.'],
   ['lightning-rod-tower.jpg','Lightning rod tower','A slender pole casts a shadow between two playing fields.','9 confirmed alerts carried this label. I excluded the class from formal scoring.']
 ];
 
@@ -40,10 +40,10 @@ export function droneReport(project) {
       <div class="lead-copy"><h2>What does the detector find?</h2>
       <p>On low-altitude routes, a single unmapped tower matters. I trained a detector to flag tall structures for review, starting with inventory records that listed obstacles at least 30 m high.</p>
       <p>This Atlanta transmission tower passed both stages of the detector. Its shadow gave a height estimate of <strong>29.5 m</strong>. Confirming the structure and measuring its height are two separate judgments.</p>
-      <p class="study-note">These crops come from the high-resolution aerial imagery used for the Atlanta evaluation (about 3.3 cm per pixel). Each box and class name comes from the saved detection. Select any figure to inspect it.</p></div>
+      <p class="study-note">The Atlanta examples use imagery at about 3.3 cm per pixel. The substation example uses a separate validation scene at 4.1 cm per pixel. Each box and class name comes from the saved detection. Select any figure to inspect it.</p></div>
     </div>
-    <h3>Other alerts I confirmed in Atlanta</h3>
-    <p class="narrative">Across the survey I confirmed 165 obstacle locations. The counts show the labels the model assigned to those locations. I reviewed whether an obstacle was present at each alert.</p>
+    <h3>Detection examples by class</h3>
+    <p class="narrative">In Atlanta I confirmed 165 obstacle locations. The class counts below refer to that survey. For the substation, I show a validation scene where the entire yard fits in one image.</p>
     <div class="study-gallery">${examples.map(([file,title,alt,caption])=>figure({file,title,alt,caption,detectionCrop:true})).join('\n')}</div>
     <p class="study-note">Aerial imagery © Nearmap. The crops retain the original image resolution.</p>
   </section>

@@ -20,10 +20,10 @@
       <div class="lead-copy"><h2>What does the detector find?</h2>
       <p>On low-altitude routes, a single unmapped tower matters. I trained a detector to flag tall structures for review, starting with inventory records that listed obstacles at least 30 m high.</p>
       <p>This Atlanta transmission tower passed both stages of the detector. Its shadow gave a height estimate of <strong>29.5 m</strong>. Confirming the structure and measuring its height are two separate judgments.</p>
-      <p class="study-note">These crops come from the high-resolution aerial imagery used for the Atlanta evaluation (about 3.3 cm per pixel). Each box and class name comes from the saved detection. Select any figure to inspect it.</p></div>
+      <p class="study-note">The Atlanta examples use imagery at about 3.3 cm per pixel. The substation example uses a separate validation scene at 4.1 cm per pixel. Each box and class name comes from the saved detection. Select any figure to inspect it.</p></div>
     </div>
-    <h3>Other alerts I confirmed in Atlanta</h3>
-    <p class="narrative">Across the survey I confirmed 165 obstacle locations. The counts show the labels the model assigned to those locations. I reviewed whether an obstacle was present at each alert.</p>
+    <h3>Detection examples by class</h3>
+    <p class="narrative">In Atlanta I confirmed 165 obstacle locations. The class counts below refer to that survey. For the substation, I show a validation scene where the entire yard fits in one image.</p>
     <div class="study-gallery"><figure class="study-figure">
     <a class="figure-trigger" href="../../reports/drone-obstacles/communication-tower.jpg?v=detection1" aria-label="Enlarge Communication tower">
       <img src="../../reports/drone-obstacles/communication-tower.jpg?v=detection1" alt="Detector box around the tower in a wooded clearing." width="1500" height="1500" loading="lazy">
@@ -53,11 +53,11 @@
     <figcaption><strong>Storage tank</strong><span>One of 15 confirmed tank alerts in Atlanta. This crop contains one saved detection, centered on the circular roof.</span></figcaption>
   </figure>
 <figure class="study-figure">
-    <a class="figure-trigger" href="../../reports/drone-obstacles/electrical-substation.jpg?v=detection2" aria-label="Enlarge Electrical substation">
-      <img src="../../reports/drone-obstacles/electrical-substation.jpg?v=detection2" alt="Two saved detections: a substation box over part of the yard and a separate transmission tower box to its left." width="3250" height="3250" loading="lazy">
+    <a class="figure-trigger" href="../../reports/drone-obstacles/electrical-substation.jpg?v=detection3" aria-label="Enlarge Electrical substation">
+      <img src="../../reports/drone-obstacles/electrical-substation.jpg?v=detection3" alt="Full validation scene with the fenced substation visible, its predicted box in green and a communication-tower prediction in blue." width="3222" height="3222" loading="lazy">
       <span class="expand-icon" aria-hidden="true">⤢</span>
     </a>
-    <figcaption><strong>Electrical substation</strong><span>Atlanta’s only confirmed substation alert. Its 50.0 × 44.7 m box covers part of the yard. The smaller box marks a separately detected transmission tower. Both saved alerts in this frame are shown.</span></figcaption>
+    <figcaption><strong>Electrical substation</strong><span>Validation scene. The green site box clears all four image edges and scored 0.433 against the 0.20 cutoff. The blue box is a communication-tower prediction. Lightning-rod candidates are excluded from this view.</span></figcaption>
   </figure>
 <figure class="study-figure">
     <a class="figure-trigger" href="../../reports/drone-obstacles/lightning-rod-tower.jpg?v=detection1" aria-label="Enlarge Lightning rod tower">
