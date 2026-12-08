@@ -20,3 +20,5 @@
 .ob-track { position: relative; height: .55rem; margin-top: .35rem; background: #dde4e0; }
 .ob-track i { display: block; height: 100%; background: #246456; }
 .ob-recall .ob-track::after { content: ""; position: absolute; left: 90%; top: -3px; bottom: -3px; border-left: 2px solid #a6491e; }
+.ob-results .ob-validation-curve { margin: 1.6rem auto 0; max-width: 42rem; }
+.ob-validation-curve img { display: block; width: 100%; height: auto; }
