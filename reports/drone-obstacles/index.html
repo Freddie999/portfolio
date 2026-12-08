@@ -33,6 +33,7 @@ ul{padding-left:22px}li{margin:6px 0}
 .note{font-size:14px;color:var(--soft);border-top:1px solid var(--line);margin-top:48px;padding-top:16px}
 @media(max-width:600px){.key,.two{grid-template-columns:1fr}}
 </style>
+<link rel="stylesheet" href="../../reports/drone-obstacles/results.css">
 </head>
 <body>
 <main>
@@ -76,7 +77,20 @@ ul{padding-left:22px}li{margin:6px 0}
 </div>
 
 <p class="eyebrow" id="results">04 / Results</p>
-<h2>It finds 91–95% of obstacles on the held-out tests</h2>
+<!-- visual results -->
+<div class="ob-results" id="visual-results">
+<h2>Three confirmed Atlanta alerts</h2>
+<p>In the Atlanta survey, a reviewer confirmed 165 of the 298 places the detector flagged. These three were among them. Each frame spans 110 m. The white ring marks the alert location on a separate USDA aerial photograph. The detector ran on Nearmap imagery.</p>
+<div class="ob-photos"><figure><div class="ob-photo"><img src="../../reports/drone-obstacles/communication-tower.jpg" alt="Tower and a narrow shadow in a clearing surrounded by trees." loading="lazy" width="550" height="550"><span aria-hidden="true"></span></div><figcaption><strong>Communication tower</strong>A narrow shadow crosses the pale clearing at the tower base.</figcaption></figure><figure><div class="ob-photo"><img src="../../reports/drone-obstacles/transmission-tower.jpg" alt="Transmission structure in a utility corridor beside a road." loading="lazy" width="550" height="550"><span aria-hidden="true"></span></div><figcaption><strong>Power transmission tower</strong>The tower stands in a cleared corridor beside a road.</figcaption></figure><figure><div class="ob-photo"><img src="../../reports/drone-obstacles/storage-tank.jpg" alt="Several round tank roofs beside a long industrial building." loading="lazy" width="550" height="550"><span aria-hidden="true"></span></div><figcaption><strong>Storage tank</strong>A row of round tank roofs lines the edge of the building.</figcaption></figure></div>
+<p class="ob-credit">Aerial imagery from the USDA National Agriculture Imagery Program, via the USGS National Map.</p>
+<div class="ob-charts">
+<figure class="ob-chart"><figcaption><strong>How many obstacles did the detector find?</strong>Recall at the same score threshold in all four tests. The vertical line marks the 90% target.</figcaption>
+<ol class="ob-recall"><li><div class="ob-row-label"><span>Fresh light-mast test <small>248 of 266 found</small></span><b>93.2%</b></div><div class="ob-track" aria-hidden="true"><i style="width:93.23%"></i></div></li><li><div class="ob-row-label"><span>Tampa and south Atlanta <small>118 of 129 found</small></span><b>91.5%</b></div><div class="ob-track" aria-hidden="true"><i style="width:91.47%"></i></div></li><li><div class="ob-row-label"><span>Memphis, Oklahoma City and Portland <small>198 of 209 found</small></span><b>94.7%</b></div><div class="ob-track" aria-hidden="true"><i style="width:94.74%"></i></div></li><li><div class="ob-row-label"><span>Philadelphia city imagery <small>76 of 103 found</small></span><b>73.8%</b></div><div class="ob-track" aria-hidden="true"><i style="width:73.79%"></i></div></li></ol><p class="ob-scale">0–100% recall</p></figure>
+<figure class="ob-chart"><figcaption><strong>How accurate were the height estimates?</strong>Median absolute percentage error against FAA heights. Smaller values indicate closer estimates.</figcaption>
+<ol><li><div class="ob-row-label"><span>Clear shadow <small>25 obstacles</small></span><b>11.4%</b></div><div class="ob-track" aria-hidden="true"><i style="width:28.50%"></i></div></li><li><div class="ob-row-label"><span>Class-based fallback <small>191 obstacles</small></span><b>31.2%</b></div><div class="ob-track" aria-hidden="true"><i style="width:78.00%"></i></div></li><li><div class="ob-row-label"><span>All reference obstacles <small>216 obstacles</small></span><b>29.7%</b></div><div class="ob-track" aria-hidden="true"><i style="width:74.25%"></i></div></li></ol><p class="ob-scale">0–40% median error</p></figure>
+</div></div>
+<!-- end visual results -->
+<h2>Recall reached 91–95% on three held-out Nearmap tests</h2>
 <figure><img src="final_by_test.png" alt="Obstacles found at the default cut-off: new cities Memphis, Oklahoma City and Portland 95 percent, fresh light-mast test 93, new cities Tampa and south Atlanta 91, light-mast test 1 89, validation 89, Katy 87, Humble 81; target 90 percent" width="2544" height="1187" loading="lazy"><figcaption>Recall by area at the default cut-off, with 95% cluster-bootstrap intervals. The two new-city tests and the fresh light-mast test were each scored once per system. After review, false positives on their random ground were 0 to 1.4 per km², within the target of 2.</figcaption></figure>
 <div class="two">
 <figure><img src="tradeoff.png" alt="Trade-off on validation: recall rises from 82 percent at 0.5 false positives per km2 to 95 percent at 20; 89.0 percent at the default cut-off and 92.2 percent at the looser one" width="1459" height="1085" loading="lazy"><figcaption>Allow more false positives, find more: on validation, 89.0% at the default cut-off and 92.2% at the looser one.</figcaption></figure>
@@ -104,7 +118,7 @@ ul{padding-left:22px}li{margin:6px 0}
 </ul>
 
 <p><a href="https://docs.google.com/document/d/17FLtryI06o7g3ipNwNgPsorL_IDTr55b-LTd7v6SVh8/edit">Extended report</a> &nbsp;·&nbsp; <a href="https://github.com/Freddie999/drone-obstacle-detection">Code and notebooks</a></p>
-<p class="note">Tools: Python, PyTorch, Hugging Face Transformers (Deformable DETR), ResNet-50, rasterio, pyproj, CVAT, Google Colab (NVIDIA T4) and an Apple-silicon GPU. Imagery is not reproduced on this page; the map uses OpenStreetMap data.</p>
+<p class="note">Tools: Python, PyTorch, Hugging Face Transformers (Deformable DETR), ResNet-50, rasterio, pyproj, CVAT, Google Colab (NVIDIA T4) and an Apple-silicon GPU. The Atlanta map uses OpenStreetMap data.</p>
 </main>
 </body>
 </html>
