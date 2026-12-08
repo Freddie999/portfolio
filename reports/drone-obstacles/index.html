@@ -37,50 +37,50 @@ ul{padding-left:22px}li{margin:6px 0}
 <body>
 <main>
 <a class="back" href="../../work/drone-obstacles/">← Case study</a>
-<p class="eyebrow">Machine learning · Academic project · November 2026</p>
+<p class="eyebrow">Machine learning · Academic project · December 2026</p>
 <h1>Finding and Measuring Drone Obstacles</h1>
 <p class="deck">Detection and shadow-based heights from aerial imagery</p>
 
 <div class="key">
-<div><b>83–92%</b><span>of obstacles found (recall) at 2 false positives per km², five test areas</span></div>
-<div><b>1.3</b><span>false positives per km² across 91 km² of Atlanta, every alert reviewed</span></div>
+<div><b>91–95%</b><span>of obstacles found (recall) on three held-out tests, at the default cut-off</span></div>
+<div><b>1.4</b><span>false positives per km² across 91 km² of Atlanta, every alert reviewed</span></div>
 <div><b>11%</b><span>median height error against 216 FAA heights when the shadow is clear</span></div>
 </div>
 
-<figure><img src="atlanta_map.jpg" alt="Map of south-east Atlanta: 60 real obstacles as orange dots, 35 unsure poles as grey circles, 49 false positives as grey crosses" width="1400" height="1284" loading="lazy"><figcaption>South-east Atlanta, a city the model never trained on: every place it flagged at the default setting, checked by hand. Orange: confirmed obstacle (60) · grey circle: possible, mostly tall roadside poles (35) · ×: false alert (49). This area has no answer key, so the map shows what the system delivers in a new city; recall is measured on the labelled test areas below. Basemap © OpenStreetMap contributors.</figcaption></figure>
+<figure><img src="atlanta_map.jpg" alt="Map of south-east Atlanta: 165 true positives as orange dots, 2 uncertain places as grey circles, 131 false positives as grey crosses" width="1439" height="1320" loading="lazy"><figcaption>South-east Atlanta, a city the model never trained on: all 298 places it flagged at the default cut-off, each checked by hand. Orange: true positive (165) · grey circle: uncertain (2) · ×: false positive (131), a precision of 55%. This area has no complete answer key, so the map shows what the system delivers in a new city; recall is measured on the labelled test areas below. Basemap © OpenStreetMap contributors.</figcaption></figure>
 
 <p class="eyebrow" id="question">01 / Question</p>
 <h2>Can a pretrained detector find tall structures from above, in cities it has never seen?</h2>
-<p>Drones on low routes treat anything about 30 m or taller as a hazard, and obstacle lists miss new structures. I looked for seven kinds: light masts, communication towers, power transmission towers, lightning rods, stacks and steeples, storage tanks, and whole substations. The target, set before training: find 90% of them while raising no more than 2 false positives per square kilometre.</p>
+<p>Drones on low routes treat anything about 30 m or taller as a hazard, and obstacle lists miss new structures. I looked for six kinds: light masts, communication towers, power transmission towers, stacks and steeples, storage tanks, and whole substations. I left lightning rods out of the evaluation, because most stand inside substations, which are mapped as whole sites. The target, set before training: find 90% of obstacles while raising no more than 2 false positives per square kilometre.</p>
 
 <p class="eyebrow" id="data">02 / Data</p>
 <h2>Train, validate and test in different places</h2>
-<p>Nearmap vertical imagery at 3–4 cm per pixel. Labels started from an inventory of known tall structures: a script drafted a box around each one, and I reviewed about 3,200 images by hand in CVAT, tightening boxes to the structure, adding missed ones and fixing types. Real structures missing from the inventory became “ignore” regions rather than errors.</p>
+<p>Nearmap vertical imagery at 3–4 cm per pixel. Labels started from an inventory of known tall structures: a script drafted a box around each one, and I reviewed about 3,200 images by hand in CVAT, tightening boxes to the structure, adding missed ones and fixing types. Structures missing from the inventory became “ignore” regions, so detections on them count as neither true nor false positives.</p>
 <ul>
-<li><b>Training:</b> 3,124 scenes in six cities. <b>Validation:</b> 856 scenes in five other cities; no city is split between the two.</li>
-<li><b>Tests:</b> areas never trained on, including new cities (Atlanta, winter Birmingham and Richmond), suburbs held out near a validation city, and held-out light-mast regions kept at least 500 m from training tiles.</li>
-<li>Every setting was chosen on validation; the test areas were never used for tuning.</li>
+<li><b>Training:</b> 3,124 scenes in six cities. <b>Validation:</b> 856 scenes in five other cities (729 obstacles); no city is split between the two.</li>
+<li><b>Tests, each scored once per system:</b> a fresh light-mast test (266 obstacles), a first new-city test in Tampa and south Atlanta (129) and a second in Memphis, Oklahoma City and Portland (209). I labelled the second without seeing any model output and froze it before any system ran on it. Relabelling a random 20% of it blind, I made the same call on 44 of 45 labels.</li>
+<li><b>Development checks:</b> a first light-mast test and two Houston suburbs, Katy and Humble, used to catch regressions but never for tuning.</li>
+<li>Every setting was chosen on validation.</li>
 </ul>
 
 <p class="eyebrow" id="method">03 / Method</p>
 <h2>Find, check, then measure</h2>
 <ul>
 <li><b>Find.</b> A Deformable DETR detector (ResNet-50 backbone) scans each 128 m scene, shrunk to about 12 cm per pixel, and proposes boxes.</li>
-<li><b>Check.</b> A ResNet-50 checker goes back to the original imagery for every box: an 18 m close-up at about 6 cm per pixel and a 54 m view for context. Detector and checker scores are combined, and one cut-off sets the false-positive rate.</li>
+<li><b>Check.</b> A ResNet-50 checker goes back to the original imagery for every box: an 18 m close-up at about 6 cm per pixel and a 54 m view for context. Two checkers, one for light masts and one for everything else, were retrained on more cities for the final system. Detector and checker scores are combined, and one cut-off sets the false-positive rate.</li>
 <li><b>Measure.</b> Height = shadow length × tan(sun elevation). The shadow direction comes from thin shadows nearby and the object’s own; the sun’s elevation comes from its path on the survey’s capture dates.</li>
 </ul>
 <div class="two">
 <figure><img src="det_loss.png" alt="Detector training: training loss falls from 0.78 to 0.63 over 16 epochs while validation loss stays flat near 0.87 to 0.90" width="1610" height="1051" loading="lazy"><figcaption>Training loss kept falling while validation loss stayed flat, so the epoch was picked by what it finds, not by loss.</figcaption></figure>
-<figure><img src="det_found.png" alt="Detector alone on validation: obstacles found per epoch at 2 and 5 false positives per km2; epoch 13 kept at 76 percent" width="1563" height="1051" loading="lazy"><figcaption>Epoch 13 found the most on validation (detector alone: 76%). The checker lifts the full system to 88%.</figcaption></figure>
+<figure><img src="det_found.png" alt="Detector alone on validation: obstacles found per epoch at 2 and 5 false positives per km2; epoch 13 kept at 76 percent" width="1563" height="1051" loading="lazy"><figcaption>Epoch 13 found the most on validation (detector alone: 76%). The checkers lift the full system to 89%.</figcaption></figure>
 </div>
-<figure><img src="chk_ap.png" alt="Average precision on held-out alerts: detector alone 80 to 90 percent, checker alone 97 percent, combined 97 to 98 percent" width="1774" height="1017" loading="lazy"><figcaption>Why two stages: on held-out alerts, combining detector and checker beats either alone.</figcaption></figure>
 
 <p class="eyebrow" id="results">04 / Results</p>
-<h2>It finds 83–92% of obstacles at 2 false positives per km²</h2>
-<figure><img src="final_by_test.png" alt="Obstacles found at 2 false positives per km2: fresh light-mast test 92 percent (interval 88 to 95), light-mast test 1 88, validation 88, Katy 84, Humble 83; target 90 percent" width="2329" height="1202" loading="lazy"><figcaption>Recall by test area. The fresh light-mast test was scored once; its cluster-bootstrap interval is 88–95%.</figcaption></figure>
+<h2>It finds 91–95% of obstacles on the held-out tests</h2>
+<figure><img src="final_by_test.png" alt="Obstacles found at the default cut-off: new cities Memphis, Oklahoma City and Portland 95 percent, fresh light-mast test 93, new cities Tampa and south Atlanta 91, light-mast test 1 89, validation 89, Katy 87, Humble 81; target 90 percent" width="2544" height="1187" loading="lazy"><figcaption>Recall by area at the default cut-off, with 95% cluster-bootstrap intervals. The two new-city tests and the fresh light-mast test were each scored once per system. After review, false positives on their random ground were 0 to 1.4 per km², within the target of 2.</figcaption></figure>
 <div class="two">
-<figure><img src="tradeoff.png" alt="Trade-off on validation: recall rises from 78 percent at 0.5 false positives per km2 to 95 percent at 20" width="1459" height="1085" loading="lazy"><figcaption>Allow more false positives, find more: 92% at 5 per km² on validation.</figcaption></figure>
-<figure><img src="per_class.png" alt="Validation recall by class: communication towers 95 percent, storage tanks 91, power towers 87, light masts 83, stacks and steeples 67, lightning rods 53" width="2421" height="860" loading="lazy"><figcaption>By class on validation: thin and rare types are hardest.</figcaption></figure>
+<figure><img src="tradeoff.png" alt="Trade-off on validation: recall rises from 82 percent at 0.5 false positives per km2 to 95 percent at 20; 89.0 percent at the default cut-off and 92.2 percent at the looser one" width="1459" height="1085" loading="lazy"><figcaption>Allow more false positives, find more: on validation, 89.0% at the default cut-off and 92.2% at the looser one.</figcaption></figure>
+<figure><img src="per_class.png" alt="Validation recall by class: communication towers 95 percent, storage tanks 94, power transmission towers 92, light masts 84, stacks and steeples 74" width="2421" height="860" loading="lazy"><figcaption>By class on validation: stacks and steeples are hardest.</figcaption></figure>
 </div>
 
 <p class="eyebrow" id="heights">05 / Heights</p>
@@ -89,15 +89,15 @@ ul{padding-left:22px}li{margin:6px 0}
 <figure><img src="shadow_diagram.png" alt="Diagram: height equals shadow length times the tangent of the sun's elevation" width="1130" height="799" loading="lazy"><figcaption>h = L × tan θ.</figcaption></figure>
 <figure><img src="heights_error_v3.png" alt="Median height error against 216 FAA heights: 11 percent for 25 clear shadows, 31 percent for the other 191, 30 percent overall" width="1552" height="1027" loading="lazy"><figcaption>Checked against 216 FAA-surveyed heights. Unclear readings fall back to the typical height for the type.</figcaption></figure>
 </div>
-<p>A reading counts as clear only when the shadow is on open ground, not cut off by the image edge, has an unambiguous direction, is not implausibly short, and comes from a survey photographed over a short enough window that the sun’s angle is known. “At least 30 m” calls were right 51 times out of 56.</p>
+<p>A reading counts as clear only when the shadow is on open ground, not cut off by the image edge, has an unambiguous direction, is not implausibly short, and comes from a survey photographed over a short enough window that the sun’s angle is known. “At least 30 m” calls were right 51 times out of 56. In a city held out from tuning, the median error over all readings is 38%, because typical heights differ by city; in the three cities of the second new-city test it was 25.5%.</p>
 
-<p class="eyebrow" id="limits">06 / Scope and next steps</p>
-<h2>What this establishes, and where it goes next</h2>
+<p class="eyebrow" id="limits">06 / Scope and limits</p>
+<h2>What this establishes</h2>
 <ul>
-<li><b>Evidence:</b> five held-out test areas plus a full, alert-by-alert review of 91 km² of Atlanta. A larger evaluation with several reviewers is the natural next step.</li>
-<li><b>How it is meant to be used:</b> as a reviewer’s assistant. It surfaces candidates for a person to confirm, and one cut-off trades recall against false positives (88% at 2 per km², 92% at 5 per km² on validation).</li>
-<li><b>Heights:</b> most precise on open ground with known capture dates. Elsewhere the system flags the reading and reports a typical height for the type rather than guessing; exact photo times would let more readings count as clear.</li>
-<li><b>Next:</b> more training examples of thin structures such as lightning rods, temporary obstacles such as cranes, and a refresh as new imagery arrives.</li>
+<li><b>Evidence:</b> three held-out tests (604 obstacles) in areas never used for training or tuning, plus a full, alert-by-alert review of 91 km² of Atlanta. All labels and reviews are mine, so there is no second-annotator check; my blind relabelling agreed on 44 of 45 labels.</li>
+<li><b>How it is meant to be used:</b> as a reviewer’s assistant. It surfaces candidates for a person to confirm, and one cut-off trades recall against false positives (89.0% or 92.2% on validation).</li>
+<li><b>Heights:</b> most precise on open ground with known capture dates. Elsewhere the system flags the reading and reports a typical height for the type rather than guessing. Only 12% of readings were clear, mainly because per-photo capture times were not available.</li>
+<li><b>Limits:</b> stacks and steeples are the weakest class (74% on validation). Temporary obstacles such as cranes are not detected; comparing surveys did not find them.</li>
 </ul>
 
 <p class="note">Tools: Python, PyTorch, Hugging Face Transformers (Deformable DETR), ResNet-50, rasterio, pyproj, CVAT, Google Colab (NVIDIA T4) and an Apple-silicon GPU. Imagery is not reproduced on this page; the map uses OpenStreetMap data.</p>
