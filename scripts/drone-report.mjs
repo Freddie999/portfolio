@@ -2,8 +2,9 @@ const media = '../../reports/drone-obstacles/';
 const esc = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
 function figure({file, title, alt, caption, detectionCrop = false, id, eager = false}) {
-  const url = media + file + (detectionCrop ? '?v=detection1' : '');
-  const cropSize = file === 'electrical-substation.jpg' ? 2235 : 1500;
+  const revisedScene = ['electrical-substation.jpg', 'storage-tank.jpg'].includes(file);
+  const url = media + file + (detectionCrop ? (revisedScene ? '?v=detection2' : '?v=detection1') : '');
+  const cropSize = file === 'electrical-substation.jpg' ? 3250 : 1500;
   return `<figure class="study-figure"${id ? ` id="${id}"` : ''}>
     <a class="figure-trigger" href="${url}" aria-label="Enlarge ${esc(title)}">
       <img src="${url}" alt="${esc(alt)}" ${detectionCrop ? `width="${cropSize}" height="${cropSize}"` : ''} ${eager ? 'fetchpriority="high"' : 'loading="lazy"'}>
@@ -17,8 +18,8 @@ const examples = [
   ['communication-tower.jpg','Communication tower','Detector box around the tower in a wooded clearing.','24 confirmed alerts. The box encloses the tower in the clearing.'],
   ['light-mast.jpg','Light mast','Light pole on the edge of a baseball field.','79 confirmed alerts. The mast stands along the edge of a ball field.'],
   ['stack-or-steeple.jpg','Stack or steeple','A projection casts a shadow on a peaked roof.','11 confirmed alerts. This roof shows the steeple form of the combined class.'],
-  ['storage-tank.jpg','Storage tank','A row of circular tank roofs next to a building.','15 confirmed alerts. The detector boxed one tank in the row.'],
-  ['electrical-substation.jpg','Electrical substation','Rows of electrical equipment in a single yard.','1 confirmed alert. The saved detection box spans 50.0 × 44.7 m. I counted the substation as one site.'],
+  ['storage-tank.jpg','Storage tank','One isolated circular tank with a storage tank detection box around its roof.','One of 15 confirmed tank alerts in Atlanta. This crop contains one saved detection, centered on the circular roof.'],
+  ['electrical-substation.jpg','Electrical substation','Two saved detections: a substation box over part of the yard and a separate transmission tower box to its left.','Atlanta’s only confirmed substation alert. Its 50.0 × 44.7 m box covers part of the yard. The smaller box marks a separately detected transmission tower. Both saved alerts in this frame are shown.'],
   ['lightning-rod-tower.jpg','Lightning rod tower','A slender pole casts a shadow between two playing fields.','9 confirmed alerts carried this label. I excluded the class from formal scoring.']
 ];
 
