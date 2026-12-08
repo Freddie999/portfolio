@@ -1,4 +1,4 @@
-import { projects } from './projects.mjs?v=drone-obstacles-20261201';
+import { projects } from './projects.mjs?v=drone-obstacles-20261208';
 
 export const knowledge = [
   { id: 'background', title: 'Background and experience', tags: 'Frederick Freddie Abalo about biography Ghana Zipline experience career geospatial engineer mapping medical delivery flight planning spatial data review frontend backend web applications APIs React TypeScript Go Python databases',
