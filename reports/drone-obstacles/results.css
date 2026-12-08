@@ -21,7 +21,6 @@
 .figure-trigger:focus-visible, #study-viewer button:focus-visible { outline: 3px solid #007f78; outline-offset: 3px; }
 .figure-trigger img { width: 100%; height: auto; display: block; }
 .figure-trigger .expand-icon { position: absolute; right: .52rem; bottom: .52rem; width: 1.8rem; height: 1.8rem; display: grid; place-items: center; background: #fff; color: #20382d; font: 1.45rem/1 system-ui; border: 1px solid #72837a; border-radius: 3px; }
-.marked::after { content: ''; position: absolute; inset: 41%; border: 2px solid white; border-radius: 50%; box-shadow: 0 0 0 1px #132a24aa, inset 0 0 0 1px #132a24aa; pointer-events: none; }
 .study-figure figcaption { padding-top: .55rem; font-size: .88rem; line-height: 1.48; color: #47554d; }
 .study-figure figcaption strong { display: block; color: #182b23; font-size: 1.02rem; margin-bottom: .15rem; }
 .study-gallery { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1.6rem 1.1rem; }

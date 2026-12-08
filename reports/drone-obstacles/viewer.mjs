@@ -28,7 +28,6 @@ function show(trigger) {
   viewer.querySelector('#viewer-caption').textContent = caption.querySelector('span').textContent;
   photo.src = trigger.href;
   photo.alt = trigger.querySelector('img').alt;
-  stage.classList.toggle('marked', trigger.classList.contains('marked'));
   setZoom(false);
 }
 

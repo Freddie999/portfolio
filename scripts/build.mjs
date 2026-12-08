@@ -42,7 +42,7 @@ for(const p of projects){
   fs.mkdirSync(dir, {recursive:true});
   if (p.id === 'drone-obstacles') {
     const assets = '../../reports/drone-obstacles/';
-    const head = `<link rel="stylesheet" href="${assets}results.css?v=report3"><script type="module" src="${assets}viewer.mjs?v=report3"></script>`;
+    const head = `<link rel="stylesheet" href="${assets}results.css?v=report4"><script type="module" src="${assets}viewer.mjs?v=report4"></script>`;
     const page = shell(p.title, p.summary, droneReport(p), '../../', 'work', head);
     fs.writeFileSync(`${dir}/index.html`, page);
     fs.writeFileSync('reports/drone-obstacles/index.html', page);
