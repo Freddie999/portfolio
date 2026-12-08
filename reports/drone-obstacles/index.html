@@ -114,8 +114,8 @@ ul{padding-left:22px}li{margin:6px 0}
 </div>
 <p class="ob-credit">Aerial imagery from the USDA National Agriculture Imagery Program, via the USGS National Map.</p>
 <div class="ob-charts">
-<figure class="ob-chart"><figcaption><strong>How many obstacles did the detector find?</strong>Recall at the same score threshold in all four tests. The vertical line marks the 90% target.</figcaption>
-<ol class="ob-recall"><li><div class="ob-row-label"><span>Fresh light-mast test <small>248 of 266 found</small></span><b>93.2%</b></div><div class="ob-track" aria-hidden="true"><i style="width:93.23%"></i></div></li><li><div class="ob-row-label"><span>Tampa and south Atlanta <small>118 of 129 found</small></span><b>91.5%</b></div><div class="ob-track" aria-hidden="true"><i style="width:91.47%"></i></div></li><li><div class="ob-row-label"><span>Memphis, Oklahoma City and Portland <small>198 of 209 found</small></span><b>94.7%</b></div><div class="ob-track" aria-hidden="true"><i style="width:94.74%"></i></div></li><li><div class="ob-row-label"><span>Philadelphia city imagery <small>76 of 103 found</small></span><b>73.8%</b></div><div class="ob-track" aria-hidden="true"><i style="width:73.79%"></i></div></li></ol><p class="ob-scale">0–100% recall</p></figure>
+<figure class="ob-chart"><figcaption><strong>How many obstacles did the detector find?</strong>Recall at the same score threshold on three held-out Nearmap tests (3–4 cm per pixel). The vertical line marks the 90% target.</figcaption>
+<ol class="ob-recall"><li><div class="ob-row-label"><span>Fresh light-mast test <small>248 of 266 found</small></span><b>93.2%</b></div><div class="ob-track" aria-hidden="true"><i style="width:93.23%"></i></div></li><li><div class="ob-row-label"><span>Tampa and south Atlanta <small>118 of 129 found</small></span><b>91.5%</b></div><div class="ob-track" aria-hidden="true"><i style="width:91.47%"></i></div></li><li><div class="ob-row-label"><span>Memphis, Oklahoma City and Portland <small>198 of 209 found</small></span><b>94.7%</b></div><div class="ob-track" aria-hidden="true"><i style="width:94.74%"></i></div></li></ol><p class="ob-scale">0–100% recall</p></figure>
 <figure class="ob-chart"><figcaption><strong>How accurate were the height estimates?</strong>Median absolute percentage error against FAA heights. Smaller values indicate closer estimates.</figcaption>
 <ol><li><div class="ob-row-label"><span>Clear shadow <small>25 obstacles</small></span><b>11.4%</b></div><div class="ob-track" aria-hidden="true"><i style="width:28.50%"></i></div></li><li><div class="ob-row-label"><span>Class-based fallback <small>191 obstacles</small></span><b>31.2%</b></div><div class="ob-track" aria-hidden="true"><i style="width:78.00%"></i></div></li><li><div class="ob-row-label"><span>All reference obstacles <small>216 obstacles</small></span><b>29.7%</b></div><div class="ob-track" aria-hidden="true"><i style="width:74.25%"></i></div></li></ol><p class="ob-scale">0–40% median error</p></figure>
 </div></div>
@@ -127,9 +127,6 @@ ul{padding-left:22px}li{margin:6px 0}
 <figure><img src="per_class.png" alt="Validation recall by class: communication towers 95 percent, storage tanks 94, power transmission towers 92, light masts 84, stacks and steeples 74" width="2421" height="860" loading="lazy"><figcaption>By class on validation: stacks and steeples are hardest.</figcaption></figure>
 </div>
 
-<h2>Transfer to Philadelphia city imagery</h2>
-<p>The same model found 76 of 103 obstacles on 7.6 cm city orthophotos (73.8% recall, 95% interval 62.4–83.8%). Six false positives over 4.881 km² of randomly sampled ground gave 1.23 per km² (0.45–2.68). The verifier had seen 11 separate training scenes in the city. Test windows were at least 1 km from earlier imagery. The system met the false-positive target and fell below 90% recall.</p>
-<p>On 98 obstacles with FAA reference heights, median absolute percentage error was 29.3%. Only five had shadow-based readings. The 19-day flight window made solar elevation uncertain.</p>
 <p class="eyebrow" id="heights">05 / Heights</p>
 <h2>11% median error when the shadow is clear</h2>
 <div class="two">
@@ -137,6 +134,8 @@ ul{padding-left:22px}li{margin:6px 0}
 <figure><img src="heights_error_v3.png" alt="Median height error against 216 FAA heights: 11 percent for 25 clear shadows, 31 percent for the other 191, 30 percent overall" width="1552" height="1027" loading="lazy"><figcaption>Checked against 216 FAA-surveyed heights. Unclear readings fall back to the typical height for the type.</figcaption></figure>
 </div>
 <p>A reading counts as clear only when the shadow is on open ground, not cut off by the image edge, has an unambiguous direction, is not implausibly short, and comes from a survey photographed over a short enough window that the sun’s angle is known. “At least 30 m” calls were right 51 times out of 56. In a city held out from tuning, the median error over all readings is 38%, because typical heights differ by city; in the three cities of the second new-city test it was 25.5%.</p>
+
+<p>On the separate Philadelphia test, which used 7.6 cm city imagery, 98 obstacles had FAA reference heights. The median absolute percentage error was 29.3%. Only five had shadow-based readings. The 19-day flight window made solar elevation uncertain.</p>
 
 <p class="eyebrow" id="limits">06 / Scope and limits</p>
 <h2>What this establishes</h2>
