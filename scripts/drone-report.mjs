@@ -28,7 +28,7 @@ export function droneReport(project) {
     <a class="back-link mono" href="../../work/">← All work</a>
     <p class="study-byline">${esc(project.short)}</p>
     <h1>${esc(project.title)}</h1>
-    <p class="study-deck">I found 91–95% of labeled obstacles on three held-out Nearmap tests. Estimating their heights was harder. Only 25 of 216 reference obstacles had a usable shadow measurement.</p>
+    <p class="study-deck">I found 91–95% of labeled obstacles on three held-out tests using high-resolution aerial imagery. Estimating their heights was harder. Only 25 of 216 reference obstacles had a usable shadow measurement.</p>
     <nav class="study-nav" aria-label="Report sections"><a href="#visual-results">Examples</a><a href="#method">Method</a><a href="#results">Results</a><a href="#limits">Limitations</a></nav>
   </header>
 
@@ -38,7 +38,7 @@ export function droneReport(project) {
       <div class="lead-copy"><h2>What does the detector find?</h2>
       <p>On low-altitude routes, a single unmapped tower matters. I trained a detector to flag tall structures for review, starting with inventory records that listed obstacles at least 30 m high.</p>
       <p>This Atlanta transmission tower passed both stages of the detector. Its shadow gave a height estimate of <strong>29.5 m</strong>. Confirming the structure and measuring its height are two separate judgments.</p>
-      <p class="study-note">The aerial photographs on this page show reviewed locations on separate USDA imagery. I ran the model and measured shadows on Nearmap imagery at 3–4 cm per pixel. Select any figure to inspect it.</p></div>
+      <p class="study-note">The aerial photographs on this page show reviewed locations on separate USDA imagery. I ran the model and measured shadows on high-resolution aerial imagery at 3–4 cm per pixel. Select any figure to inspect it.</p></div>
     </div>
     <h3>Other alerts I confirmed in Atlanta</h3>
     <p class="narrative">Across the survey I confirmed 165 obstacle locations. The counts show the labels the model assigned to those locations. I reviewed whether an obstacle was present at each alert.</p>
@@ -59,9 +59,9 @@ export function droneReport(project) {
 
   <section id="results" class="study-section">
     <h2>How well does it work?</h2>
-    <p class="narrative">Before training, I set a target of 90% recall with at most two false alerts per square kilometre. At the fixed threshold, recall ranged from <strong>91.5% to 94.7%</strong> across three held-out Nearmap tests. Reviewed false-alert densities ranged from 0 to 1.4 per km² on randomly sampled ground.</p>
+    <p class="narrative">Before training, I set a target of 90% recall with at most two false alerts per square kilometre. At the fixed threshold, recall ranged from <strong>91.5% to 94.7%</strong> across three held-out tests at 3–4 cm per pixel. Reviewed false-alert densities ranged from 0 to 1.4 per km² on randomly sampled ground.</p>
     <div class="study-pair">
-    ${figure({file:'held-out-recall.png',title:'Recall on three held-out Nearmap tests',alt:'Fresh light-mast test 248 of 266, 93.2%. Tampa and south Atlanta 118 of 129, 91.5%. Memphis, Oklahoma City and Portland 198 of 209, 94.7%.',caption:'Each dot is the share of labeled obstacles found. Bars are 95% cluster-bootstrap intervals. The dashed line is the 90% target.'})}
+    ${figure({file:'held-out-recall.png',title:'Recall on three held-out aerial imagery tests',alt:'Fresh light-mast test 248 of 266, 93.2%. Tampa and south Atlanta 118 of 129, 91.5%. Memphis, Oklahoma City and Portland 198 of 209, 94.7%.',caption:'Each dot is the share of labeled obstacles found. Bars are 95% cluster-bootstrap intervals. The dashed line is the 90% target.'})}
     ${figure({file:'validation-precision-recall.png',id:'validation-precision-recall',title:'Precision–recall on validation scenes',alt:'Precision plotted against recall for 729 obstacles across five validation cities. Average precision is 0.951.',caption:'The circle marks the default threshold (98.9% precision, 89.0% recall). The square marks a looser threshold that found 23 more obstacles (96.3% precision, 92.2% recall).'})}
     </div>
     <div class="study-map">
