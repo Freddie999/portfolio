@@ -1,0 +1,96 @@
+const media = '../../reports/drone-obstacles/';
+const esc = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+
+function figure({file, title, alt, caption, marked = false, id, eager = false}) {
+  const url = media + file;
+  return `<figure class="study-figure"${id ? ` id="${id}"` : ''}>
+    <a class="figure-trigger${marked ? ' marked' : ''}" href="${url}" aria-label="Enlarge ${esc(title)}">
+      <img src="${url}" alt="${esc(alt)}" ${marked ? 'width="550" height="550"' : ''} ${eager ? 'fetchpriority="high"' : 'loading="lazy"'}>
+      <span class="expand-icon" aria-hidden="true">⤢</span>
+    </a>
+    <figcaption><strong>${esc(title)}</strong><span>${esc(caption)}</span></figcaption>
+  </figure>`;
+}
+
+const examples = [
+  ['communication-tower.jpg','Communication tower','A pale clearing with a slender tower and its shadow.','24 confirmed alerts. A thin shadow crosses the clearing.'],
+  ['light-mast.jpg','Light mast','Light pole on the edge of a baseball field.','79 confirmed alerts. The mast stands along the edge of a ball field.'],
+  ['stack-or-steeple.jpg','Stack or steeple','A projection casts a shadow on a peaked roof.','11 confirmed alerts. This roof shows the steeple form of the combined class.'],
+  ['storage-tank.jpg','Storage tank','A row of circular tank roofs next to a building.','15 confirmed alerts. The ring picks out one roof in the row.'],
+  ['electrical-substation.jpg','Electrical substation','Rows of electrical equipment in a single yard.','1 confirmed alert. I counted the whole yard as one site.'],
+  ['lightning-rod-tower.jpg','Lightning rod tower','A slender pole casts a shadow between two playing fields.','9 confirmed alerts carried this label. I excluded the class from formal scoring.']
+];
+
+export function droneReport(project) {
+  const tower = {file:'transmission-tower.jpg', title:'Power transmission tower', alt:'Ring around the reviewed tower location beside a road in a cleared utility corridor.', caption:'One of 26 confirmed alerts labeled power transmission tower. The white ring marks the reviewed location.', marked:true, eager:true};
+  return `<article class="study frame">
+  <header class="study-head" id="question">
+    <a class="back-link mono" href="../../work/">← All work</a>
+    <p class="study-byline">${esc(project.short)}</p>
+    <h1>${esc(project.title)}</h1>
+    <p class="study-deck">I found 91–95% of labeled obstacles on three held-out Nearmap tests. Estimating their heights was harder. Only 25 of 216 reference obstacles had a usable shadow measurement.</p>
+    <nav class="study-nav" aria-label="Report sections"><a href="#visual-results">Examples</a><a href="#method">Method</a><a href="#results">Results</a><a href="#limits">Limitations</a></nav>
+  </header>
+
+  <section id="visual-results" class="study-section first-section">
+    <div class="study-lead">
+      ${figure(tower)}
+      <div class="lead-copy"><h2>What does the detector find?</h2>
+      <p>On low-altitude routes, a single unmapped tower matters. I trained a detector to flag tall structures for review, starting with inventory records that listed obstacles at least 30 m high.</p>
+      <p>This Atlanta transmission tower passed both stages of the detector. Its shadow gave a height estimate of <strong>29.5 m</strong>. Confirming the structure and measuring its height are two separate judgments.</p>
+      <p class="study-note">The aerial photographs on this page show reviewed locations on separate USDA imagery. I ran the model and measured shadows on Nearmap imagery at 3–4 cm per pixel. Select any figure to inspect it.</p></div>
+    </div>
+    <h3>Other alerts I confirmed in Atlanta</h3>
+    <p class="narrative">Across the survey I confirmed 165 obstacle locations. The counts show the labels the model assigned to those locations. I reviewed whether an obstacle was present at each alert.</p>
+    <div class="study-gallery">${examples.map(([file,title,alt,caption])=>figure({file,title,alt,caption,marked:true})).join('\n')}</div>
+    <p class="study-note">Each aerial frame spans 110 m. Imagery from the USDA National Agriculture Imagery Program, via the USGS National Map.</p>
+  </section>
+
+  <section id="method" class="study-section">
+    <h2>How does it work?</h2>
+    <p id="data" class="narrative">I reviewed about 3,200 images in CVAT, correcting boxes and adding missed structures. I trained on 3,124 scenes from six cities and chose thresholds on 856 scenes from five other cities. Here is how the transmission tower at the top of the page moved through the system.</p>
+    <ol class="study-steps">
+      <li><h3>Find a candidate</h3><p>Deformable DETR scanned a 128 m scene at about 12 cm per pixel. Its candidate box for this tower received a detector score of <strong>0.1502</strong>.</p></li>
+      <li><h3>Check the location</h3><p>A ResNet-50 verifier examined an 18 m crop and a 54 m context view from the finer imagery. The combined score reached <strong>0.9995</strong>, above the 0.945 alert threshold.</p></li>
+      <li><h3>Measure the shadow</h3><p>The estimator traced <strong>39.96 m</strong> of shadow. At a solar elevation of 36.46°, the estimated height was 39.96 × tan(36.46°) = <strong>29.5 m</strong>.</p></li>
+    </ol>
+    ${figure({file:'detection-workflow.png',title:'From aerial scene to reviewed alert',alt:'Workflow diagram showing labels, detector proposals, verifier crops, score combination, alert locations and shadow heights.',caption:'Overlapping detections are merged into one alert per place. A shadow-quality check determines how height is estimated.'})}
+  </section>
+
+  <section id="results" class="study-section">
+    <h2>How well does it work?</h2>
+    <p class="narrative">Before training, I set a target of 90% recall with at most two false alerts per square kilometre. At the fixed threshold, recall ranged from <strong>91.5% to 94.7%</strong> across three held-out Nearmap tests. Reviewed false-alert densities ranged from 0 to 1.4 per km² on randomly sampled ground.</p>
+    <div class="study-pair">
+    ${figure({file:'held-out-recall.png',title:'Recall on three held-out Nearmap tests',alt:'Fresh light-mast test 248 of 266, 93.2%. Tampa and south Atlanta 118 of 129, 91.5%. Memphis, Oklahoma City and Portland 198 of 209, 94.7%.',caption:'Each dot is the share of labeled obstacles found. Bars are 95% cluster-bootstrap intervals. The dashed line is the 90% target.'})}
+    ${figure({file:'validation-precision-recall.png',id:'validation-precision-recall',title:'Precision–recall on validation scenes',alt:'Precision plotted against recall for 729 obstacles across five validation cities. Average precision is 0.951.',caption:'The circle marks the default threshold (98.9% precision, 89.0% recall). The square marks a looser threshold that found 23 more obstacles (96.3% precision, 92.2% recall).'})}
+    </div>
+    <div class="study-map">
+    ${figure({file:'atlanta_map.jpg',title:'Every Atlanta alert, reviewed',alt:'Map of 165 confirmed places, 131 false alerts and two uncertain places in the Atlanta survey.',caption:'Orange dots are confirmed obstacles, crosses are false alerts, and gray circles are uncertain. Basemap © OpenStreetMap contributors.'})}
+    <div><h3>What does that mean across a city?</h3><p>I reviewed all <strong>298</strong> places flagged across 91 km² in Atlanta. I confirmed <strong>165</strong>, rejected <strong>131</strong>, and marked <strong>2</strong> uncertain. That is about <strong>55% precision</strong> and 1.4 false alerts per km².</p><p>The inventory is incomplete in this area, so the map tells us what a reviewer receives. Recall comes from the separately labeled tests above.</p></div></div>
+  </section>
+
+  <section id="limits" class="study-section">
+    <h2>Where does it struggle?</h2>
+    <p class="narrative">A high score can still send a reviewer to the wrong place. These two Atlanta alerts both carried the communication-tower label and passed the same threshold.</p>
+    <div class="study-pair review-pair">
+    ${figure({file:'communication-tower.jpg',title:'Confirmed tower',alt:'Reviewed tower location marked in a clearing surrounded by trees.',caption:'I confirmed an obstacle at this location. The alert was retained in the Atlanta count.',marked:true})}
+    ${figure({file:'rejected-tower.jpg',title:'False tower alert',alt:'Reviewed location near a building and trees, marked by a ring.',caption:'The combined score was 0.998. I rejected this location during the imagery review. The recorded verdict does not identify what triggered the model.',marked:true})}
+    </div>
+    <h3 id="heights">When is a height estimate useful?</h3>
+    <p class="narrative">The transmission tower’s clear shadow yielded 29.5 m. At the ball-field light mast in the gallery, the shadow failed the clarity check. The system supplied the class-typical height of <strong>24 m</strong>. That value comes from the class prior.</p>
+    <div class="study-pair">
+    ${figure({file:'heights_error_v3.png',title:'Height error against FAA references',alt:'Median absolute percentage error was 11.4% for 25 clear shadows, 31.2% for 191 class-based estimates, and 29.7% across all 216 reference obstacles.',caption:'Only 25 of 216 reference obstacles had a clear shadow. Median absolute percentage error rose from 11.4% for those shadows to 31.2% for the 191 fallback estimates.'})}
+    ${figure({file:'estimated-versus-faa.png',title:'Individual estimates against FAA heights',alt:'Scatterplot of estimated and FAA reference heights with a one-to-one line and a band showing deviations of 20%.',caption:'The diagonal marks exact agreement. Points outside the band differ from the FAA reference by more than 20%.'})}
+    </div>
+    <p class="narrative">I was the sole annotator and reviewer. When I relabeled a sample of the three-city test without seeing my first answers, 44 of 45 labels agreed. An independent review and more precise capture times would strengthen the detection and height evaluations.</p>
+    <details class="study-extra"><summary>Inspect training and class-level charts</summary><div class="study-pair">
+    ${figure({file:'det_loss.png',title:'Training and validation loss',alt:'Training loss decreases while validation loss remains nearly flat.',caption:'I selected the checkpoint using validation detections at a fixed false-alert budget.'})}
+    ${figure({file:'det_found.png',title:'Checkpoint selection',alt:'Detection recall by epoch at two false-alert targets.',caption:'The detector alone reached about 76% validation recall at the selected checkpoint, epoch 13.'})}
+    ${figure({file:'per_class.png',title:'Validation recall by class',alt:'Class-level recall is highest for communication towers and lowest for stacks and steeples.',caption:'The detector found 95% of communication towers and 74% of stacks and steeples on validation.'})}
+    ${figure({file:'tradeoff.png',title:'Recall and false-alert density',alt:'Validation recall increases as the false-alert allowance grows.',caption:'A looser cutoff recovers more obstacles and increases the number of alerts to review.'})}
+    </div></details>
+  </section>
+  <footer class="study-links"><a class="button" href="${esc(project.demo)}">Extended report ↗</a><a class="text-link" href="${esc(project.code)}">Code and notebooks ↗</a></footer>
+  </article>
+  <dialog id="study-viewer" aria-labelledby="viewer-title"><header><h2 id="viewer-title"></h2><button type="button" data-close aria-label="Close figure">Close ×</button></header><div class="viewer-scroll" tabindex="0" aria-label="Enlarged figure"><div class="viewer-image"><img alt="Selected study figure"></div></div><p id="viewer-caption"></p><footer><button type="button" data-prev>← Previous</button><button type="button" data-zoom aria-pressed="false">Zoom in</button><button type="button" data-next>Next →</button></footer></dialog>`;
+}

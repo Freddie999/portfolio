@@ -1,158 +1,198 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Finding drone obstacles in aerial imagery and measuring their heights from shadows: method, results and limitations.">
-<title>Finding and Measuring Drone Obstacles · Frederick Abalo</title>
-<style>
-/* VOICE: a plain technical write-up, calm and factual
-   IDEA: a project report page, conclusion first
-   PICTURE: the Atlanta outcome map, then the result charts
-   COLOUR and TYPE: white ground, ink text, one orange accent; system sans
-   LAYOUT: one readable column, figures full width of the column */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#14212b,#e8ecef);--soft:light-dark(#4a5560,#a9b3ba);--line:light-dark(#e3e1da,#2c3a44);--accent:light-dark(#b04e12,#f5a766);--fig:light-dark(#f6f5f0,#f6f5f0)}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Arial,sans-serif}
-main{max-width:860px;margin:0 auto;padding:clamp(28px,5vw,64px) max(5vw,18px) 80px}
-a{color:var(--accent)}
-.back{font-size:14px;text-decoration:none}
-.eyebrow{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:40px 0 6px;font-weight:600}
-h1{font-size:clamp(30px,4.4vw,44px);line-height:1.08;margin:14px 0 12px;text-wrap:balance}
-h2{font-size:26px;line-height:1.2;margin:4px 0 12px;text-wrap:balance}
-.deck{font-size:19px;color:var(--soft);margin:0 0 24px}
-.key{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:24px 0}
-.key div{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
-.key b{display:block;font-size:30px;line-height:1.1}
-.key span{font-size:14px;color:var(--soft)}
-figure{margin:22px 0}
-figure img{width:100%;height:auto;display:block;border-radius:10px;background:var(--fig)}
-figcaption{font-size:14px;color:var(--soft);margin-top:8px}
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-ul{padding-left:22px}li{margin:6px 0}
-.note{font-size:14px;color:var(--soft);border-top:1px solid var(--line);margin-top:48px;padding-top:16px}
-@media(max-width:600px){.key,.two{grid-template-columns:1fr}}
-</style>
-<link rel="stylesheet" href="../../reports/drone-obstacles/results.css">
-</head>
-<body>
-<main>
-<a class="back" href="../../work/drone-obstacles/">← Case study</a>
-<p class="eyebrow">Machine learning · Academic project · December 2026</p>
-<h1>Finding and Measuring Drone Obstacles</h1>
-<p class="deck">Detection and shadow-based heights from aerial imagery</p>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="description" content="A two-stage detector that finds tall structures in aerial imagery of cities it never saw, and estimates their heights from shadows."><title>Finding drone obstacles from above · Frederick Abalo</title><link rel="icon" href="../../assets/favicon.svg?v=fd9a771884" type="image/svg+xml"><link rel="stylesheet" href="../../assets/portfolio.css?v=fd9a771884"><link rel="stylesheet" href="../../reports/drone-obstacles/results.css?v=report2"><script type="module" src="../../reports/drone-obstacles/viewer.mjs"></script><script type="module" src="../../assets/site.mjs?v=dd033df34b"></script></head><body data-page="work"><a class="skip-link" href="#main">Skip to content</a><header class="site-header"><a class="wordmark" href="../../">Frederick Abalo<span class="brand-dot" aria-hidden="true"></span></a><button class="menu-toggle mono" type="button" aria-expanded="false" aria-controls="site-nav">MENU +</button><nav id="site-nav" aria-label="Main navigation"><a href="../../work/" aria-current="page">Work</a><a href="../../about/" >About</a><a href="../../contact/" >Contact</a><span class="nav-divider" aria-hidden="true"></span><a href="https://github.com/Freddie999">GitHub ↗</a><a href="https://www.linkedin.com/in/frederick-abalo-782054ba/">LinkedIn ↗</a><button type="button" class="nav-ask" data-open-assistant>Ask about my work <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 15 9 23 12 15 15 12 23 9 15 1 12 9 9Z" fill="currentColor"/></svg></button></nav></header><main id="main"><article class="study frame">
+  <header class="study-head" id="question">
+    <a class="back-link mono" href="../../work/">← All work</a>
+    <p class="study-byline">MUSA 6950 AI for Sustainability Final Project by Frederick Abalo</p>
+    <h1>Finding drone obstacles from above</h1>
+    <p class="study-deck">I found 91–95% of labeled obstacles on three held-out Nearmap tests. Estimating their heights was harder. Only 25 of 216 reference obstacles had a usable shadow measurement.</p>
+    <nav class="study-nav" aria-label="Report sections"><a href="#visual-results">Examples</a><a href="#method">Method</a><a href="#results">Results</a><a href="#limits">Limitations</a></nav>
+  </header>
 
-<div class="key">
-<div><b>91–95%</b><span>of obstacles found (recall) on three held-out Nearmap tests, at the default cut-off</span></div>
-<div><b>1.4</b><span>false positives per km² across 91 km² of Atlanta, every alert reviewed</span></div>
-<div><b>11%</b><span>median height error for the 25 clear shadows among 216 FAA reference obstacles</span></div>
-</div>
-
-<figure><img src="atlanta_map.jpg" alt="Map of south-east Atlanta: 165 true positives as orange dots, 2 uncertain places as grey circles, 131 false positives as grey crosses" width="1439" height="1320" loading="lazy"><figcaption>South-east Atlanta, a city the model never trained on: all 298 places it flagged at the default cut-off, each checked by hand. Orange: true positive (165) · grey circle: uncertain (2) · ×: false positive (131), a precision of 55%. This area has no complete answer key, so the map shows what the system delivers in a new city; recall is measured on the labelled test areas below. Basemap © OpenStreetMap contributors.</figcaption></figure>
-
-<p class="eyebrow" id="question">01 / Question</p>
-<h2>Can a pretrained detector find tall structures from above, in cities it has never seen?</h2>
-<p>Drones on low routes treat anything about 30 m or taller as a hazard, and obstacle lists miss new structures. I looked for six kinds: light masts, communication towers, power transmission towers, stacks and steeples, storage tanks, and whole substations. I left lightning rods out of the evaluation, because most stand inside substations, which are mapped as whole sites. The target, set before training: find 90% of obstacles while raising no more than 2 false positives per square kilometre.</p>
-
-<p class="eyebrow" id="data">02 / Data</p>
-<h2>Train, validate and test in different places</h2>
-<p>Nearmap vertical imagery at 3–4 cm per pixel. Labels started from an inventory of known tall structures: a script drafted a box around each one, and I reviewed about 3,200 images by hand in CVAT, tightening boxes to the structure, adding missed ones and fixing types. Structures missing from the inventory became “ignore” regions, so detections on them count as neither true nor false positives.</p>
-<ul>
-<li><b>Training:</b> 3,124 scenes in six cities. <b>Validation:</b> 856 scenes in five other cities (729 obstacles); no city is split between the two.</li>
-<li><b>Tests, each scored once per system:</b> a fresh light-mast test (266 obstacles), a first new-city test in Tampa and south Atlanta (129) and a second in Memphis, Oklahoma City and Portland (209). I labelled the second without seeing any model output and froze it before any system ran on it. Relabelling a random 20% of it blind, I made the same call on 44 of 45 labels.</li>
-<li><b>Development checks:</b> a first light-mast test and two Houston suburbs, Katy and Humble, used to catch regressions but never for tuning.</li>
-<li>Every setting was chosen on validation.</li>
-</ul>
-
-<p class="eyebrow" id="method">03 / Method</p>
-<h2>Find, check, then measure</h2>
-<ul>
-<li><b>Find.</b> A Deformable DETR detector (ResNet-50 backbone) scans each 128 m scene, shrunk to about 12 cm per pixel, and proposes boxes.</li>
-<li><b>Check.</b> A ResNet-50 checker goes back to the original imagery for every box: an 18 m close-up at about 6 cm per pixel and a 54 m view for context. Two checkers, one for light masts and one for everything else, were retrained on more cities for the final system. Detector and checker scores are combined, and one cut-off sets the false-positive rate.</li>
-<li><b>Measure.</b> Height = shadow length × tan(sun elevation). The shadow direction comes from thin shadows nearby and the object’s own; the sun’s elevation comes from its path on the survey’s capture dates.</li>
-</ul>
-<div class="two">
-<figure><img src="det_loss.png" alt="Detector training: training loss falls from 0.78 to 0.63 over 16 epochs while validation loss stays flat near 0.87 to 0.90" width="1610" height="1051" loading="lazy"><figcaption>Training loss kept falling while validation loss stayed flat, so the epoch was picked by what it finds, not by loss.</figcaption></figure>
-<figure><img src="det_found.png" alt="Detector alone on validation: obstacles found per epoch at 2 and 5 false positives per km2; epoch 13 kept at 76 percent" width="1563" height="1051" loading="lazy"><figcaption>Epoch 13 found the most on validation (detector alone: 76%). The checkers lift the full system to 89%.</figcaption></figure>
-</div>
-
-<p class="eyebrow" id="results">04 / Results</p>
-<!-- visual results -->
-<div class="ob-results" id="visual-results">
-<h2>Confirmed Atlanta alerts by class</h2>
-<p>I reviewed all 298 places my detector flagged in Atlanta and confirmed an obstacle at 165 of them. Each photograph shows one confirmed location. The labels and counts show how the detector classified those 165 alerts.</p>
-<p>Each white ring marks the alert location in a 110 m-wide USDA aerial view. I ran the detector on a separate Nearmap survey.</p>
-<div class="ob-photos">
-  <figure>
-    <div class="ob-photo"><img src="../../reports/drone-obstacles/communication-tower.jpg" alt="A narrow tower shadow crosses a clearing surrounded by trees." loading="lazy" width="550" height="550"><span aria-hidden="true"></span></div>
-    <figcaption><strong>Communication tower</strong>The tower casts a thin shadow across the pale clearing.<small>24 confirmed alerts</small></figcaption>
+  <section id="visual-results" class="study-section first-section">
+    <div class="study-lead">
+      <figure class="study-figure">
+    <a class="figure-trigger marked" href="../../reports/drone-obstacles/transmission-tower.jpg" aria-label="Enlarge Power transmission tower">
+      <img src="../../reports/drone-obstacles/transmission-tower.jpg" alt="Ring around the reviewed tower location beside a road in a cleared utility corridor." width="550" height="550" fetchpriority="high">
+      <span class="expand-icon" aria-hidden="true">⤢</span>
+    </a>
+    <figcaption><strong>Power transmission tower</strong><span>One of 26 confirmed alerts labeled power transmission tower. The white ring marks the reviewed location.</span></figcaption>
   </figure>
-  <figure>
-    <div class="ob-photo"><img src="../../reports/drone-obstacles/transmission-tower.jpg" alt="A transmission structure stands in a cleared strip beside a road." loading="lazy" width="550" height="550"><span aria-hidden="true"></span></div>
-    <figcaption><strong>Power transmission tower</strong>The ring marks the tower in the cleared utility corridor.<small>26 confirmed alerts</small></figcaption>
+      <div class="lead-copy"><h2>What does the detector find?</h2>
+      <p>On low-altitude routes, a single unmapped tower matters. I trained a detector to flag tall structures for review, starting with inventory records that listed obstacles at least 30 m high.</p>
+      <p>This Atlanta transmission tower passed both stages of the detector. Its shadow gave a height estimate of <strong>29.5 m</strong>. Confirming the structure and measuring its height are two separate judgments.</p>
+      <p class="study-note">The aerial photographs on this page show reviewed locations on separate USDA imagery. I ran the model and measured shadows on Nearmap imagery at 3–4 cm per pixel. Select any figure to inspect it.</p></div>
+    </div>
+    <h3>Other alerts I confirmed in Atlanta</h3>
+    <p class="narrative">Across the survey I confirmed 165 obstacle locations. The counts show the labels the model assigned to those locations. I reviewed whether an obstacle was present at each alert.</p>
+    <div class="study-gallery"><figure class="study-figure">
+    <a class="figure-trigger marked" href="../../reports/drone-obstacles/communication-tower.jpg" aria-label="Enlarge Communication tower">
+      <img src="../../reports/drone-obstacles/communication-tower.jpg" alt="A pale clearing with a slender tower and its shadow." width="550" height="550" loading="lazy">
+      <span class="expand-icon" aria-hidden="true">⤢</span>
+    </a>
+    <figcaption><strong>Communication tower</strong><span>24 confirmed alerts. A thin shadow crosses the clearing.</span></figcaption>
   </figure>
-  <figure>
-    <div class="ob-photo"><img src="../../reports/drone-obstacles/light-mast.jpg" alt="A pole and its shadow at the edge of a baseball field." loading="lazy" width="550" height="550"><span aria-hidden="true"></span></div>
-    <figcaption><strong>Light mast</strong>The light mast stands along the edge of the ball field.<small>79 confirmed alerts</small></figcaption>
+<figure class="study-figure">
+    <a class="figure-trigger marked" href="../../reports/drone-obstacles/light-mast.jpg" aria-label="Enlarge Light mast">
+      <img src="../../reports/drone-obstacles/light-mast.jpg" alt="Light pole on the edge of a baseball field." width="550" height="550" loading="lazy">
+      <span class="expand-icon" aria-hidden="true">⤢</span>
+    </a>
+    <figcaption><strong>Light mast</strong><span>79 confirmed alerts. The mast stands along the edge of a ball field.</span></figcaption>
   </figure>
-  <figure>
-    <div class="ob-photo"><img src="../../reports/drone-obstacles/stack-or-steeple.jpg" alt="A bright roof projection and a dark shadow near the middle of a peaked roof." loading="lazy" width="550" height="550"><span aria-hidden="true"></span></div>
-    <figcaption><strong>Stack or steeple</strong>This rooftop steeple illustrates the detector’s combined stack or steeple class.<small>11 confirmed alerts</small></figcaption>
+<figure class="study-figure">
+    <a class="figure-trigger marked" href="../../reports/drone-obstacles/stack-or-steeple.jpg" aria-label="Enlarge Stack or steeple">
+      <img src="../../reports/drone-obstacles/stack-or-steeple.jpg" alt="A projection casts a shadow on a peaked roof." width="550" height="550" loading="lazy">
+      <span class="expand-icon" aria-hidden="true">⤢</span>
+    </a>
+    <figcaption><strong>Stack or steeple</strong><span>11 confirmed alerts. This roof shows the steeple form of the combined class.</span></figcaption>
   </figure>
-  <figure>
-    <div class="ob-photo"><img src="../../reports/drone-obstacles/storage-tank.jpg" alt="Several round tank roofs line one side of a long building." loading="lazy" width="550" height="550"><span aria-hidden="true"></span></div>
-    <figcaption><strong>Storage tank</strong>The detector flagged one tank in the row beside the building.<small>15 confirmed alerts</small></figcaption>
+<figure class="study-figure">
+    <a class="figure-trigger marked" href="../../reports/drone-obstacles/storage-tank.jpg" aria-label="Enlarge Storage tank">
+      <img src="../../reports/drone-obstacles/storage-tank.jpg" alt="A row of circular tank roofs next to a building." width="550" height="550" loading="lazy">
+      <span class="expand-icon" aria-hidden="true">⤢</span>
+    </a>
+    <figcaption><strong>Storage tank</strong><span>15 confirmed alerts. The ring picks out one roof in the row.</span></figcaption>
   </figure>
-  <figure>
-    <div class="ob-photo"><img src="../../reports/drone-obstacles/electrical-substation.jpg" alt="An equipment yard with several rows of electrical equipment." loading="lazy" width="550" height="550"><span aria-hidden="true"></span></div>
-    <figcaption><strong>Electrical substation</strong>The alert covers the substation as a whole. The ring marks its center.<small>1 confirmed alert</small></figcaption>
+<figure class="study-figure">
+    <a class="figure-trigger marked" href="../../reports/drone-obstacles/electrical-substation.jpg" aria-label="Enlarge Electrical substation">
+      <img src="../../reports/drone-obstacles/electrical-substation.jpg" alt="Rows of electrical equipment in a single yard." width="550" height="550" loading="lazy">
+      <span class="expand-icon" aria-hidden="true">⤢</span>
+    </a>
+    <figcaption><strong>Electrical substation</strong><span>1 confirmed alert. I counted the whole yard as one site.</span></figcaption>
   </figure>
-  <figure>
-    <div class="ob-photo"><img src="../../reports/drone-obstacles/lightning-rod-tower.jpg" alt="A slender pole casts a shadow between baseball fields." loading="lazy" width="550" height="550"><span aria-hidden="true"></span></div>
-    <figcaption><strong>Lightning rod tower</strong>The detector assigned this label to a pole between ball fields. I excluded this class from the formal evaluation.<small>9 confirmed alerts</small></figcaption>
-  </figure>
-</div>
-<p class="ob-credit">Aerial imagery from the USDA National Agriculture Imagery Program, via the USGS National Map.</p>
-<div class="ob-charts">
-<figure class="ob-chart"><figcaption><strong>How many obstacles did the detector find?</strong>Recall at the same score threshold on three held-out Nearmap tests (3–4 cm per pixel). The vertical line marks the 90% target.</figcaption>
-<ol class="ob-recall"><li><div class="ob-row-label"><span>Fresh light-mast test <small>248 of 266 found</small></span><b>93.2%</b></div><div class="ob-track" aria-hidden="true"><i style="width:93.23%"></i></div></li><li><div class="ob-row-label"><span>Tampa and south Atlanta <small>118 of 129 found</small></span><b>91.5%</b></div><div class="ob-track" aria-hidden="true"><i style="width:91.47%"></i></div></li><li><div class="ob-row-label"><span>Memphis, Oklahoma City and Portland <small>198 of 209 found</small></span><b>94.7%</b></div><div class="ob-track" aria-hidden="true"><i style="width:94.74%"></i></div></li></ol><p class="ob-scale">0–100% recall</p></figure>
-<figure class="ob-chart"><figcaption><strong>How accurate were the height estimates?</strong>Median absolute percentage error against FAA heights. Smaller values indicate closer estimates.</figcaption>
-<ol><li><div class="ob-row-label"><span>Clear shadow <small>25 obstacles</small></span><b>11.4%</b></div><div class="ob-track" aria-hidden="true"><i style="width:28.50%"></i></div></li><li><div class="ob-row-label"><span>Class-based fallback <small>191 obstacles</small></span><b>31.2%</b></div><div class="ob-track" aria-hidden="true"><i style="width:78.00%"></i></div></li><li><div class="ob-row-label"><span>All reference obstacles <small>216 obstacles</small></span><b>29.7%</b></div><div class="ob-track" aria-hidden="true"><i style="width:74.25%"></i></div></li></ol><p class="ob-scale">0–40% median error</p></figure>
-</div>
-<figure class="ob-validation-curve" id="validation-precision-recall">
-  <img src="../../reports/drone-obstacles/validation-precision-recall.png" width="1488" height="1244" loading="lazy" alt="Validation precision–recall curve with recall on the horizontal axis and precision on the vertical axis. Precision falls as recall increases. Average precision is 0.951.">
-  <figcaption>Across 729 labeled obstacles in five validation cities, the default threshold (circle) gave 98.9% precision at 89.0% recall. Lowering the threshold (square) found 23 more obstacles, raising recall to 92.2% and lowering precision to 96.3%. The marker labels give the target false positives per km².</figcaption>
-</figure>
-</div>
-<!-- end visual results -->
-<h2>Recall reached 91–95% on three held-out Nearmap tests</h2>
-<figure><img src="final_by_test.png" alt="Obstacles found at the default cut-off: new cities Memphis, Oklahoma City and Portland 95 percent, fresh light-mast test 93, new cities Tampa and south Atlanta 91, light-mast test 1 89, validation 89, Katy 87, Humble 81; target 90 percent" width="2544" height="1187" loading="lazy"><figcaption>Recall by area at the default cut-off, with 95% cluster-bootstrap intervals. The two new-city tests and the fresh light-mast test were each scored once per system. After review, false positives on their random ground were 0 to 1.4 per km², within the target of 2.</figcaption></figure>
-<div class="two">
-<figure><img src="tradeoff.png" alt="Trade-off on validation: recall rises from 82 percent at 0.5 false positives per km2 to 95 percent at 20; 89.0 percent at the default cut-off and 92.2 percent at the looser one" width="1459" height="1085" loading="lazy"><figcaption>Allow more false positives, find more: on validation, 89.0% at the default cut-off and 92.2% at the looser one.</figcaption></figure>
-<figure><img src="per_class.png" alt="Validation recall by class: communication towers 95 percent, storage tanks 94, power transmission towers 92, light masts 84, stacks and steeples 74" width="2421" height="860" loading="lazy"><figcaption>By class on validation: stacks and steeples are hardest.</figcaption></figure>
-</div>
+<figure class="study-figure">
+    <a class="figure-trigger marked" href="../../reports/drone-obstacles/lightning-rod-tower.jpg" aria-label="Enlarge Lightning rod tower">
+      <img src="../../reports/drone-obstacles/lightning-rod-tower.jpg" alt="A slender pole casts a shadow between two playing fields." width="550" height="550" loading="lazy">
+      <span class="expand-icon" aria-hidden="true">⤢</span>
+    </a>
+    <figcaption><strong>Lightning rod tower</strong><span>9 confirmed alerts carried this label. I excluded the class from formal scoring.</span></figcaption>
+  </figure></div>
+    <p class="study-note">Each aerial frame spans 110 m. Imagery from the USDA National Agriculture Imagery Program, via the USGS National Map.</p>
+  </section>
 
-<p class="eyebrow" id="heights">05 / Heights</p>
-<h2>11% median error when the shadow is clear</h2>
-<div class="two">
-<figure><img src="shadow_diagram.png" alt="Diagram: height equals shadow length times the tangent of the sun's elevation" width="1130" height="799" loading="lazy"><figcaption>h = L × tan θ.</figcaption></figure>
-<figure><img src="heights_error_v3.png" alt="Median height error against 216 FAA heights: 11 percent for 25 clear shadows, 31 percent for the other 191, 30 percent overall" width="1552" height="1027" loading="lazy"><figcaption>Checked against 216 FAA-surveyed heights. Unclear readings fall back to the typical height for the type.</figcaption></figure>
-</div>
-<p>A reading counts as clear only when the shadow is on open ground, not cut off by the image edge, has an unambiguous direction, is not implausibly short, and comes from a survey photographed over a short enough window that the sun’s angle is known. “At least 30 m” calls were right 51 times out of 56. In a city held out from tuning, the median error over all readings is 38%, because typical heights differ by city; in the three cities of the second new-city test it was 25.5%.</p>
+  <section id="method" class="study-section">
+    <h2>How does it work?</h2>
+    <p id="data" class="narrative">I reviewed about 3,200 images in CVAT, correcting boxes and adding missed structures. I trained on 3,124 scenes from six cities and chose thresholds on 856 scenes from five other cities. Here is how the transmission tower at the top of the page moved through the system.</p>
+    <ol class="study-steps">
+      <li><h3>Find a candidate</h3><p>Deformable DETR scanned a 128 m scene at about 12 cm per pixel. Its candidate box for this tower received a detector score of <strong>0.1502</strong>.</p></li>
+      <li><h3>Check the location</h3><p>A ResNet-50 verifier examined an 18 m crop and a 54 m context view from the finer imagery. The combined score reached <strong>0.9995</strong>, above the 0.945 alert threshold.</p></li>
+      <li><h3>Measure the shadow</h3><p>The estimator traced <strong>39.96 m</strong> of shadow. At a solar elevation of 36.46°, the estimated height was 39.96 × tan(36.46°) = <strong>29.5 m</strong>.</p></li>
+    </ol>
+    <figure class="study-figure">
+    <a class="figure-trigger" href="../../reports/drone-obstacles/detection-workflow.png" aria-label="Enlarge From aerial scene to reviewed alert">
+      <img src="../../reports/drone-obstacles/detection-workflow.png" alt="Workflow diagram showing labels, detector proposals, verifier crops, score combination, alert locations and shadow heights."  loading="lazy">
+      <span class="expand-icon" aria-hidden="true">⤢</span>
+    </a>
+    <figcaption><strong>From aerial scene to reviewed alert</strong><span>Overlapping detections are merged into one alert per place. A shadow-quality check determines how height is estimated.</span></figcaption>
+  </figure>
+  </section>
 
-<p>On the separate Philadelphia test, which used 7.6 cm city imagery, 98 obstacles had FAA reference heights. The median absolute percentage error was 29.3%. Only five had shadow-based readings. The 19-day flight window made solar elevation uncertain.</p>
+  <section id="results" class="study-section">
+    <h2>How well does it work?</h2>
+    <p class="narrative">Before training, I set a target of 90% recall with at most two false alerts per square kilometre. At the fixed threshold, recall ranged from <strong>91.5% to 94.7%</strong> across three held-out Nearmap tests. Reviewed false-alert densities ranged from 0 to 1.4 per km² on randomly sampled ground.</p>
+    <div class="study-pair">
+    <figure class="study-figure">
+    <a class="figure-trigger" href="../../reports/drone-obstacles/held-out-recall.png" aria-label="Enlarge Recall on three held-out Nearmap tests">
+      <img src="../../reports/drone-obstacles/held-out-recall.png" alt="Fresh light-mast test 248 of 266, 93.2%. Tampa and south Atlanta 118 of 129, 91.5%. Memphis, Oklahoma City and Portland 198 of 209, 94.7%."  loading="lazy">
+      <span class="expand-icon" aria-hidden="true">⤢</span>
+    </a>
+    <figcaption><strong>Recall on three held-out Nearmap tests</strong><span>Each dot is the share of labeled obstacles found. Bars are 95% cluster-bootstrap intervals. The dashed line is the 90% target.</span></figcaption>
+  </figure>
+    <figure class="study-figure" id="validation-precision-recall">
+    <a class="figure-trigger" href="../../reports/drone-obstacles/validation-precision-recall.png" aria-label="Enlarge Precision–recall on validation scenes">
+      <img src="../../reports/drone-obstacles/validation-precision-recall.png" alt="Precision plotted against recall for 729 obstacles across five validation cities. Average precision is 0.951."  loading="lazy">
+      <span class="expand-icon" aria-hidden="true">⤢</span>
+    </a>
+    <figcaption><strong>Precision–recall on validation scenes</strong><span>The circle marks the default threshold (98.9% precision, 89.0% recall). The square marks a looser threshold that found 23 more obstacles (96.3% precision, 92.2% recall).</span></figcaption>
+  </figure>
+    </div>
+    <div class="study-map">
+    <figure class="study-figure">
+    <a class="figure-trigger" href="../../reports/drone-obstacles/atlanta_map.jpg" aria-label="Enlarge Every Atlanta alert, reviewed">
+      <img src="../../reports/drone-obstacles/atlanta_map.jpg" alt="Map of 165 confirmed places, 131 false alerts and two uncertain places in the Atlanta survey."  loading="lazy">
+      <span class="expand-icon" aria-hidden="true">⤢</span>
+    </a>
+    <figcaption><strong>Every Atlanta alert, reviewed</strong><span>Orange dots are confirmed obstacles, crosses are false alerts, and gray circles are uncertain. Basemap © OpenStreetMap contributors.</span></figcaption>
+  </figure>
+    <div><h3>What does that mean across a city?</h3><p>I reviewed all <strong>298</strong> places flagged across 91 km² in Atlanta. I confirmed <strong>165</strong>, rejected <strong>131</strong>, and marked <strong>2</strong> uncertain. That is about <strong>55% precision</strong> and 1.4 false alerts per km².</p><p>The inventory is incomplete in this area, so the map tells us what a reviewer receives. Recall comes from the separately labeled tests above.</p></div></div>
+  </section>
 
-<p class="eyebrow" id="limits">06 / Scope and limits</p>
-<h2>What this establishes</h2>
-<ul>
-<li><b>Evidence:</b> three held-out tests (604 obstacles) in areas never used for training or tuning, plus a full, alert-by-alert review of 91 km² of Atlanta. All labels and reviews are mine, so there is no second-annotator check; my blind relabelling agreed on 44 of 45 labels.</li>
-<li><b>How it is meant to be used:</b> as a reviewer’s assistant. It surfaces candidates for a person to confirm, and one cut-off trades recall against false positives (89.0% or 92.2% on validation).</li>
-<li><b>Heights:</b> most precise on open ground with known capture dates. Elsewhere the system flags the reading and reports a typical height for the type rather than guessing. Only 12% of readings were clear, mainly because per-photo capture times were not available.</li>
-<li><b>Limits:</b> stacks and steeples are the weakest class (74% on validation). Temporary obstacles such as cranes are not detected; comparing surveys did not find them.</li>
-</ul>
-
-<p><a href="https://docs.google.com/document/d/17FLtryI06o7g3ipNwNgPsorL_IDTr55b-LTd7v6SVh8/edit">Extended report</a> &nbsp;·&nbsp; <a href="https://github.com/Freddie999/drone-obstacle-detection">Code and notebooks</a></p>
-<p class="note">Tools: Python, PyTorch, Hugging Face Transformers (Deformable DETR), ResNet-50, rasterio, pyproj, CVAT, Google Colab (NVIDIA T4) and an Apple-silicon GPU. The Atlanta map uses OpenStreetMap data.</p>
-</main>
-</body>
-</html>
+  <section id="limits" class="study-section">
+    <h2>Where does it struggle?</h2>
+    <p class="narrative">A high score can still send a reviewer to the wrong place. These two Atlanta alerts both carried the communication-tower label and passed the same threshold.</p>
+    <div class="study-pair review-pair">
+    <figure class="study-figure">
+    <a class="figure-trigger marked" href="../../reports/drone-obstacles/communication-tower.jpg" aria-label="Enlarge Confirmed tower">
+      <img src="../../reports/drone-obstacles/communication-tower.jpg" alt="Reviewed tower location marked in a clearing surrounded by trees." width="550" height="550" loading="lazy">
+      <span class="expand-icon" aria-hidden="true">⤢</span>
+    </a>
+    <figcaption><strong>Confirmed tower</strong><span>I confirmed an obstacle at this location. The alert was retained in the Atlanta count.</span></figcaption>
+  </figure>
+    <figure class="study-figure">
+    <a class="figure-trigger marked" href="../../reports/drone-obstacles/rejected-tower.jpg" aria-label="Enlarge False tower alert">
+      <img src="../../reports/drone-obstacles/rejected-tower.jpg" alt="Reviewed location near a building and trees, marked by a ring." width="550" height="550" loading="lazy">
+      <span class="expand-icon" aria-hidden="true">⤢</span>
+    </a>
+    <figcaption><strong>False tower alert</strong><span>The combined score was 0.998. I rejected this location during the imagery review. The recorded verdict does not identify what triggered the model.</span></figcaption>
+  </figure>
+    </div>
+    <h3 id="heights">When is a height estimate useful?</h3>
+    <p class="narrative">The transmission tower’s clear shadow yielded 29.5 m. At the ball-field light mast in the gallery, the shadow failed the clarity check. The system supplied the class-typical height of <strong>24 m</strong>. That value comes from the class prior.</p>
+    <div class="study-pair">
+    <figure class="study-figure">
+    <a class="figure-trigger" href="../../reports/drone-obstacles/heights_error_v3.png" aria-label="Enlarge Height error against FAA references">
+      <img src="../../reports/drone-obstacles/heights_error_v3.png" alt="Median absolute percentage error was 11.4% for 25 clear shadows, 31.2% for 191 class-based estimates, and 29.7% across all 216 reference obstacles."  loading="lazy">
+      <span class="expand-icon" aria-hidden="true">⤢</span>
+    </a>
+    <figcaption><strong>Height error against FAA references</strong><span>Only 25 of 216 reference obstacles had a clear shadow. Median absolute percentage error rose from 11.4% for those shadows to 31.2% for the 191 fallback estimates.</span></figcaption>
+  </figure>
+    <figure class="study-figure">
+    <a class="figure-trigger" href="../../reports/drone-obstacles/estimated-versus-faa.png" aria-label="Enlarge Individual estimates against FAA heights">
+      <img src="../../reports/drone-obstacles/estimated-versus-faa.png" alt="Scatterplot of estimated and FAA reference heights with a one-to-one line and a band showing deviations of 20%."  loading="lazy">
+      <span class="expand-icon" aria-hidden="true">⤢</span>
+    </a>
+    <figcaption><strong>Individual estimates against FAA heights</strong><span>The diagonal marks exact agreement. Points outside the band differ from the FAA reference by more than 20%.</span></figcaption>
+  </figure>
+    </div>
+    <p class="narrative">I was the sole annotator and reviewer. When I relabeled a sample of the three-city test without seeing my first answers, 44 of 45 labels agreed. An independent review and more precise capture times would strengthen the detection and height evaluations.</p>
+    <details class="study-extra"><summary>Inspect training and class-level charts</summary><div class="study-pair">
+    <figure class="study-figure">
+    <a class="figure-trigger" href="../../reports/drone-obstacles/det_loss.png" aria-label="Enlarge Training and validation loss">
+      <img src="../../reports/drone-obstacles/det_loss.png" alt="Training loss decreases while validation loss remains nearly flat."  loading="lazy">
+      <span class="expand-icon" aria-hidden="true">⤢</span>
+    </a>
+    <figcaption><strong>Training and validation loss</strong><span>I selected the checkpoint using validation detections at a fixed false-alert budget.</span></figcaption>
+  </figure>
+    <figure class="study-figure">
+    <a class="figure-trigger" href="../../reports/drone-obstacles/det_found.png" aria-label="Enlarge Checkpoint selection">
+      <img src="../../reports/drone-obstacles/det_found.png" alt="Detection recall by epoch at two false-alert targets."  loading="lazy">
+      <span class="expand-icon" aria-hidden="true">⤢</span>
+    </a>
+    <figcaption><strong>Checkpoint selection</strong><span>The detector alone reached about 76% validation recall at the selected checkpoint, epoch 13.</span></figcaption>
+  </figure>
+    <figure class="study-figure">
+    <a class="figure-trigger" href="../../reports/drone-obstacles/per_class.png" aria-label="Enlarge Validation recall by class">
+      <img src="../../reports/drone-obstacles/per_class.png" alt="Class-level recall is highest for communication towers and lowest for stacks and steeples."  loading="lazy">
+      <span class="expand-icon" aria-hidden="true">⤢</span>
+    </a>
+    <figcaption><strong>Validation recall by class</strong><span>The detector found 95% of communication towers and 74% of stacks and steeples on validation.</span></figcaption>
+  </figure>
+    <figure class="study-figure">
+    <a class="figure-trigger" href="../../reports/drone-obstacles/tradeoff.png" aria-label="Enlarge Recall and false-alert density">
+      <img src="../../reports/drone-obstacles/tradeoff.png" alt="Validation recall increases as the false-alert allowance grows."  loading="lazy">
+      <span class="expand-icon" aria-hidden="true">⤢</span>
+    </a>
+    <figcaption><strong>Recall and false-alert density</strong><span>A looser cutoff recovers more obstacles and increases the number of alerts to review.</span></figcaption>
+  </figure>
+    </div></details>
+  </section>
+  <footer class="study-links"><a class="button" href="https://docs.google.com/document/d/17FLtryI06o7g3ipNwNgPsorL_IDTr55b-LTd7v6SVh8/edit">Extended report ↗</a><a class="text-link" href="https://github.com/Freddie999/drone-obstacle-detection">Code and notebooks ↗</a></footer>
+  </article>
+  <dialog id="study-viewer" aria-labelledby="viewer-title"><header><h2 id="viewer-title"></h2><button type="button" data-close aria-label="Close figure">Close ×</button></header><div class="viewer-scroll" tabindex="0" aria-label="Enlarged figure"><div class="viewer-image"><img alt="Selected study figure"></div></div><p id="viewer-caption"></p><footer><button type="button" data-prev>← Previous</button><button type="button" data-zoom aria-pressed="false">Zoom in</button><button type="button" data-next>Next →</button></footer></dialog></main><footer class="site-footer"><div class="frame footer-inner"><a class="wordmark" href="../../">Frederick Abalo</a><span class="mono">GEOSPATIAL SOFTWARE · URBAN ANALYTICS</span><div><a href="https://github.com/Freddie999">GitHub ↗</a><a href="mailto:frederick.abalo@icloud.com">Email ↗</a></div></div></footer><button class="assistant-launcher" type="button" data-open-assistant aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 15 9 23 12 15 15 12 23 9 15 1 12 9 9Z" fill="currentColor"/></svg><span>Ask about my work</span><span class="launcher-dot" aria-hidden="true"></span></button>
+  <dialog id="assistant" class="assistant" aria-labelledby="assistant-title"><header class="assistant-header"><div class="assistant-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 15 9 23 12 15 15 12 23 9 15 1 12 9 9Z" fill="currentColor"/></svg></div><div><p class="mono">THE PORTFOLIO GUIDE</p><h2 id="assistant-title">Get to know the work.</h2></div><button class="icon-button" type="button" id="assistant-close" aria-label="Close assistant">×</button></header>
+  <div class="assistant-tabs" role="group" aria-label="Assistant mode"><button type="button" data-mode="guide" aria-pressed="true">Quick guide</button><button type="button" data-mode="ai" aria-pressed="false">AI chat</button></div>
+  <section class="ai-setup" id="ai-setup" hidden><p>AI chat runs on your device. First use downloads a language model (about 900 MB) and needs a compatible browser.</p><button class="button small" type="button" id="enable-ai">Enable AI chat <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 15 9 23 12 15 15 12 23 9 15 1 12 9 9Z" fill="currentColor"/></svg></button><button class="text-button" type="button" id="cancel-ai" hidden>Cancel loading</button><progress id="ai-progress" max="1" value="0" hidden aria-label="Model download progress"></progress></section>
+  <p class="assistant-status mono" id="assistant-status" role="status">SOURCE-BASED GUIDE · NO MODEL LOADED</p>
+  <div class="chat-messages" id="chat-messages" role="log" aria-label="Conversation" aria-live="polite"><div class="message assistant-message"><span class="message-label mono">PORTFOLIO GUIDE</span><p>Hi. Explore Freddie’s projects, experience, and methods here. Try a question below, or enable on-device AI to find the most relevant facts.</p></div></div>
+  <div class="chat-suggestions"><button type="button" data-question="Which projects use Python?">Python projects ↗</button><button type="button" data-question="Tell me about his Zipline experience">Zipline experience ↗</button><button type="button" data-question="How can I contact Frederick?">Get in touch ↗</button></div>
+  <form id="chat-form"><label class="sr-only" for="chat-input">Ask about Frederick’s work</label><div class="chat-input-row"><input id="chat-input" name="question" type="text" maxlength="600" placeholder="Ask about a project or experience…" required autocomplete="off"><button class="icon-button mic-button" type="button" id="voice-input" aria-label="Dictate a question" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/></svg></button><button class="send-button" type="submit" aria-label="Send question">↗</button></div><div class="chat-options"><label><input type="checkbox" id="read-replies"> Read replies aloud</label><button type="button" class="text-button" id="stop-voice" hidden>Stop audio</button><button type="button" class="text-button" id="clear-chat">Clear</button></div></form>
+  <details class="assistant-privacy"><summary>Privacy &amp; limits</summary><p>This guide uses public portfolio facts. AI selections can miss context; check the linked sources. Chats stay in this tab; model files may be cached by your browser. Voice dictation may use your browser’s external speech service. The assistant cannot send messages or act on Freddie’s behalf.</p></details></dialog></body></html>
