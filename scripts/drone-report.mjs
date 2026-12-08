@@ -1,11 +1,12 @@
 const media = '../../reports/drone-obstacles/';
 const esc = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
-function figure({file, title, alt, caption, marked = false, id, eager = false}) {
-  const url = media + file;
+function figure({file, title, alt, caption, detectionCrop = false, id, eager = false}) {
+  const url = media + file + (detectionCrop ? '?v=detection1' : '');
+  const cropSize = file === 'electrical-substation.jpg' ? 2235 : 1500;
   return `<figure class="study-figure"${id ? ` id="${id}"` : ''}>
-    <a class="figure-trigger${marked ? ' marked' : ''}" href="${url}" aria-label="Enlarge ${esc(title)}">
-      <img src="${url}" alt="${esc(alt)}" ${marked ? 'width="550" height="550"' : ''} ${eager ? 'fetchpriority="high"' : 'loading="lazy"'}>
+    <a class="figure-trigger" href="${url}" aria-label="Enlarge ${esc(title)}">
+      <img src="${url}" alt="${esc(alt)}" ${detectionCrop ? `width="${cropSize}" height="${cropSize}"` : ''} ${eager ? 'fetchpriority="high"' : 'loading="lazy"'}>
       <span class="expand-icon" aria-hidden="true">⤢</span>
     </a>
     <figcaption><strong>${esc(title)}</strong><span>${esc(caption)}</span></figcaption>
@@ -13,16 +14,16 @@ function figure({file, title, alt, caption, marked = false, id, eager = false}) 
 }
 
 const examples = [
-  ['communication-tower.jpg','Communication tower','A pale clearing with a slender tower and its shadow.','24 confirmed alerts. A thin shadow crosses the clearing.'],
+  ['communication-tower.jpg','Communication tower','Detector box around the tower in a wooded clearing.','24 confirmed alerts. The box encloses the tower in the clearing.'],
   ['light-mast.jpg','Light mast','Light pole on the edge of a baseball field.','79 confirmed alerts. The mast stands along the edge of a ball field.'],
   ['stack-or-steeple.jpg','Stack or steeple','A projection casts a shadow on a peaked roof.','11 confirmed alerts. This roof shows the steeple form of the combined class.'],
-  ['storage-tank.jpg','Storage tank','A row of circular tank roofs next to a building.','15 confirmed alerts. The ring picks out one roof in the row.'],
-  ['electrical-substation.jpg','Electrical substation','Rows of electrical equipment in a single yard.','1 confirmed alert. I counted the whole yard as one site.'],
+  ['storage-tank.jpg','Storage tank','A row of circular tank roofs next to a building.','15 confirmed alerts. The detector boxed one tank in the row.'],
+  ['electrical-substation.jpg','Electrical substation','Rows of electrical equipment in a single yard.','1 confirmed alert. The saved detection box spans 50.0 × 44.7 m. I counted the substation as one site.'],
   ['lightning-rod-tower.jpg','Lightning rod tower','A slender pole casts a shadow between two playing fields.','9 confirmed alerts carried this label. I excluded the class from formal scoring.']
 ];
 
 export function droneReport(project) {
-  const tower = {file:'transmission-tower.jpg', title:'Power transmission tower', alt:'Ring around the reviewed tower location beside a road in a cleared utility corridor.', caption:'One of 26 confirmed alerts labeled power transmission tower. The white ring marks the reviewed location.', marked:true, eager:true};
+  const tower = {file:'transmission-tower.jpg', title:'Power transmission tower', alt:'Detection box labeled power transmission tower beside a road.', caption:'One of 26 confirmed alerts labeled power transmission tower. The outline shows the box the detector saved.', detectionCrop:true, eager:true};
   return `<article class="study frame">
   <header class="study-head" id="question">
     <a class="back-link mono" href="../../work/">← All work</a>
@@ -38,12 +39,12 @@ export function droneReport(project) {
       <div class="lead-copy"><h2>What does the detector find?</h2>
       <p>On low-altitude routes, a single unmapped tower matters. I trained a detector to flag tall structures for review, starting with inventory records that listed obstacles at least 30 m high.</p>
       <p>This Atlanta transmission tower passed both stages of the detector. Its shadow gave a height estimate of <strong>29.5 m</strong>. Confirming the structure and measuring its height are two separate judgments.</p>
-      <p class="study-note">The gallery shows the reviewed locations in USDA aerial photos at 60 cm per pixel. I ran the model and measured shadows on high-resolution aerial imagery at 3–4 cm per pixel. Select any figure to inspect it.</p></div>
+      <p class="study-note">These crops come from the high-resolution aerial imagery used for the Atlanta evaluation (about 3.3 cm per pixel). Each box and class name comes from the saved detection. Select any figure to inspect it.</p></div>
     </div>
     <h3>Other alerts I confirmed in Atlanta</h3>
     <p class="narrative">Across the survey I confirmed 165 obstacle locations. The counts show the labels the model assigned to those locations. I reviewed whether an obstacle was present at each alert.</p>
-    <div class="study-gallery">${examples.map(([file,title,alt,caption])=>figure({file,title,alt,caption,marked:true})).join('\n')}</div>
-    <p class="study-note">Each 110 m frame spans about 183 source pixels. Imagery from the USDA National Agriculture Imagery Program, via the USGS National Map.</p>
+    <div class="study-gallery">${examples.map(([file,title,alt,caption])=>figure({file,title,alt,caption,detectionCrop:true})).join('\n')}</div>
+    <p class="study-note">Aerial imagery © Nearmap. The crops retain the original image resolution.</p>
   </section>
 
   <section id="method" class="study-section">
@@ -73,8 +74,8 @@ export function droneReport(project) {
     <h2>Where does it struggle?</h2>
     <p class="narrative">A high score can still send a reviewer to the wrong place. These two Atlanta alerts both carried the communication-tower label and passed the same threshold.</p>
     <div class="study-pair review-pair">
-    ${figure({file:'communication-tower.jpg',title:'Confirmed tower',alt:'Reviewed tower location marked in a clearing surrounded by trees.',caption:'I confirmed an obstacle at this location. The alert was retained in the Atlanta count.',marked:true})}
-    ${figure({file:'rejected-tower.jpg',title:'False tower alert',alt:'Reviewed location near a building and trees, marked by a ring.',caption:'The combined score was 0.998. I rejected this location during the imagery review. The recorded verdict does not identify what triggered the model.',marked:true})}
+    ${figure({file:'communication-tower.jpg',title:'Confirmed tower',alt:'Detector box labeled communication tower around the confirmed structure in a clearing.',caption:'I confirmed an obstacle at this location. The alert was retained in the Atlanta count.',detectionCrop:true})}
+    ${figure({file:'rejected-tower.jpg',title:'False tower alert',alt:'Amber detector box labeled communication tower over a roof near trees.',caption:'The combined score was 0.998. I rejected this location during the imagery review. The recorded verdict does not identify what triggered the model.',detectionCrop:true})}
     </div>
     <h3 id="heights">When is a height estimate useful?</h3>
     <p class="narrative">The transmission tower’s clear shadow yielded 29.5 m. At the ball-field light mast in the gallery, the shadow failed the clarity check. The system supplied the class-typical height of <strong>24 m</strong>. That value comes from the class prior.</p>
