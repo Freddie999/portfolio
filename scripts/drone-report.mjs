@@ -38,12 +38,12 @@ export function droneReport(project) {
       <div class="lead-copy"><h2>What does the detector find?</h2>
       <p>On low-altitude routes, a single unmapped tower matters. I trained a detector to flag tall structures for review, starting with inventory records that listed obstacles at least 30 m high.</p>
       <p>This Atlanta transmission tower passed both stages of the detector. Its shadow gave a height estimate of <strong>29.5 m</strong>. Confirming the structure and measuring its height are two separate judgments.</p>
-      <p class="study-note">The aerial photographs on this page show reviewed locations on separate USDA imagery. I ran the model and measured shadows on high-resolution aerial imagery at 3–4 cm per pixel. Select any figure to inspect it.</p></div>
+      <p class="study-note">The gallery shows the reviewed locations in USDA aerial photos at 60 cm per pixel. I ran the model and measured shadows on high-resolution aerial imagery at 3–4 cm per pixel. Select any figure to inspect it.</p></div>
     </div>
     <h3>Other alerts I confirmed in Atlanta</h3>
     <p class="narrative">Across the survey I confirmed 165 obstacle locations. The counts show the labels the model assigned to those locations. I reviewed whether an obstacle was present at each alert.</p>
     <div class="study-gallery">${examples.map(([file,title,alt,caption])=>figure({file,title,alt,caption,marked:true})).join('\n')}</div>
-    <p class="study-note">Each aerial frame spans 110 m. Imagery from the USDA National Agriculture Imagery Program, via the USGS National Map.</p>
+    <p class="study-note">Each 110 m frame spans about 183 source pixels. Imagery from the USDA National Agriculture Imagery Program, via the USGS National Map.</p>
   </section>
 
   <section id="method" class="study-section">

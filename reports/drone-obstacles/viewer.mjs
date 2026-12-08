@@ -7,10 +7,17 @@ const zoom = viewer.querySelector('[data-zoom]');
 let current;
 let sequence = [];
 
+function updateZoomControl() {
+  const fullSize = stage.classList.contains('zoomed');
+  const canEnlarge = photo.complete && photo.naturalWidth > photo.getBoundingClientRect().width + 1;
+  zoom.disabled = !fullSize && !canEnlarge;
+  zoom.textContent = fullSize ? 'Fit figure' : canEnlarge ? 'View actual size' : 'At actual size';
+}
+
 function setZoom(enabled) {
   stage.classList.toggle('zoomed', enabled);
   zoom.setAttribute('aria-pressed', String(enabled));
-  zoom.textContent = enabled ? 'Fit figure' : 'Zoom in';
+  updateZoomControl();
   scroller.scrollTo(0, 0);
 }
 
@@ -29,6 +36,9 @@ function step(direction) {
   show(sequence[(sequence.indexOf(current) + direction + sequence.length) % sequence.length]);
 }
 
+photo.addEventListener('load', updateZoomControl);
+new ResizeObserver(updateZoomControl).observe(photo);
+
 for (const trigger of figures) {
   trigger.setAttribute('aria-haspopup', 'dialog');
   trigger.addEventListener('click', event => {
@@ -37,6 +47,7 @@ for (const trigger of figures) {
     sequence = figures.filter(item => item.getClientRects().length);
     show(trigger);
     viewer.showModal();
+    updateZoomControl();
     viewer.querySelector('[data-close]').focus();
   });
 }
