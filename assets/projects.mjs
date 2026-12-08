@@ -1,6 +1,6 @@
 export const projects = [
   {
-    id: 'drone-obstacles', soloProject: true, title: 'Finding drone obstacles from above', short: 'An independent project by Frederick Abalo.',
+    id: 'drone-obstacles', soloProject: true, title: 'Finding drone obstacles from above', short: 'MUSA 6950 AI for Sustainability Final Project by Frederick Abalo',
     domain: 'Machine learning', type: 'Academic project', tools: ['Python', 'PyTorch', 'Deformable DETR', 'ResNet-50', 'Rasterio'],
     image: 'drone-obstacles.jpg', alt: 'Map of south-east Atlanta on an OpenStreetMap basemap with every place the model flagged and the result of checking it: 165 true positives, 2 uncertain and 131 false positives.',
     summary: 'A two-stage detector that finds tall structures in aerial imagery of cities it never saw, and estimates their heights from shadows.',
