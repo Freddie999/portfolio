@@ -1,12 +1,13 @@
 .ob-results { margin-block: 2.2rem; }
 .ob-results h2 { margin: 0 0 .55rem; }
-.ob-photos { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,175px),1fr)); gap: 1rem; }
+.ob-photos { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,215px),1fr)); gap: 1rem; }
 .ob-results figure { margin: 0; min-width: 0; }
 .ob-photo { position: relative; }
 .ob-photo img { display: block; width: 100%; height: auto; border-radius: 4px; }
 .ob-photo span { position: absolute; inset: 41%; border: 2px solid white; box-shadow: 0 0 0 1px #172326aa, inset 0 0 0 1px #172326aa; border-radius: 50%; }
 .ob-results figcaption { font-size: .9rem; line-height: 1.45; margin-top: .6rem; color: inherit; }
 .ob-results figcaption strong { display: block; font-size: 1.04rem; margin-bottom: .2rem; }
+.ob-photos figcaption small { display: block; margin-top: .4rem; font-size: .8rem; font-variant-numeric: tabular-nums; }
 .ob-results .ob-credit, .ob-results .ob-scale { font-size: .8rem !important; line-height: 1.45; margin: .65rem 0 0; }
 .ob-charts { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit,minmax(min(100%,270px),1fr)); margin-top: 1.6rem; }
 .ob-chart { border: 1px solid #a2a9a7; padding: 1rem; border-radius: 4px; }
