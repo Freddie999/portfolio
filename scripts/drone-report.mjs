@@ -31,7 +31,7 @@ export function droneReport(project) {
     <p class="study-byline">${esc(project.short)}</p>
     <h1>${esc(project.title)}</h1>
     <p class="study-deck">A tower can be just a few pixels wide in an aerial photograph, while its shadow stretches across a clearing. I trained a detector to find towers and other obstacles to low-flying drones, then used their shadows to estimate their heights.</p>
-    <nav class="study-nav" aria-label="Report sections"><a href="#visual-results">Examples</a><a href="#method">Method</a><a href="#results">Results</a><a href="#limits">Limitations</a></nav>
+    <nav class="study-nav" aria-label="Report sections"><a href="#visual-results">Examples</a><a href="#method">Method</a><a href="#results">Results</a><a href="#limits">Limitations</a><a href="${media}explore/">Explore in 3D ↗</a></nav>
   </header>
 
   <section id="visual-results" class="study-section first-section">
@@ -92,7 +92,7 @@ export function droneReport(project) {
     ${figure({file:'tradeoff.png',title:'Recall and false-alert density',alt:'Validation recall increases as the false-alert allowance grows.',caption:'A looser cutoff recovers more obstacles and increases the number of alerts to review.'})}
     </div></details>
   </section>
-  <footer class="study-links"><a class="button" href="${esc(project.demo)}">Extended report ↗</a><a class="text-link" href="${esc(project.code)}">Code and notebooks ↗</a></footer>
+  <footer class="study-links"><a class="button" href="${esc(project.demo)}">Extended report ↗</a><a class="text-link" href="${esc(project.code)}">Code and notebooks ↗</a><a class="text-link" href="${media}explore/">Explore the results in 3D ↗</a></footer>
   </article>
   <dialog id="study-viewer" aria-labelledby="viewer-title"><header><h2 id="viewer-title"></h2><button type="button" data-close aria-label="Close figure">Close ×</button></header><div class="viewer-scroll" tabindex="0" aria-label="Enlarged figure"><div class="viewer-image"><img alt="Selected study figure"></div></div><p id="viewer-caption"></p><footer><button type="button" data-prev>← Previous</button><button type="button" data-zoom aria-pressed="false">Zoom in</button><button type="button" data-next>Next →</button></footer></dialog>`;
 }
