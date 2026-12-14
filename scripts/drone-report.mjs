@@ -31,7 +31,8 @@ export function droneReport(project) {
     <p class="study-byline">${esc(project.short)}</p>
     <h1>${esc(project.title)}</h1>
     <p class="study-deck">A tower can be just a few pixels wide in an aerial photograph, while its shadow stretches across a clearing. I trained a detector to find towers and other obstacles to low-flying drones, then used their shadows to estimate their heights.</p>
-    <nav class="study-nav" aria-label="Report sections"><a href="#visual-results">Examples</a><a href="#method">Method</a><a href="#results">Results</a><a href="#limits">Limitations</a><a href="${media}explore/">Explore in 3D ↗</a></nav>
+    <div class="study-actions"><a class="button study-3d" href="${media}explore/">Explore the results in 3D <span aria-hidden="true">↗</span></a><span>An interactive map with every test obstacle at its true height</span></div>
+    <nav class="study-nav" aria-label="Report sections"><a href="#visual-results">Examples</a><a href="#method">Method</a><a href="#results">Results</a><a href="#limits">Limitations</a></nav>
   </header>
 
   <section id="visual-results" class="study-section first-section">
@@ -69,6 +70,10 @@ export function droneReport(project) {
     <div class="study-map">
     ${figure({file:'atlanta_map.jpg',title:'Every Atlanta alert, reviewed',alt:'Map of 165 confirmed places, 131 false alerts and two uncertain places in the Atlanta survey.',caption:'Orange dots are confirmed obstacles, crosses are false alerts, and gray circles are uncertain. Basemap © OpenStreetMap contributors.'})}
     <div><h3>What does that mean across a city?</h3><p>I reviewed all <strong>298</strong> places flagged across 91 km² in Atlanta. I confirmed <strong>165</strong>, rejected <strong>131</strong>, and marked <strong>2</strong> uncertain. That is about <strong>55% precision</strong> and 1.4 false alerts per km².</p><p>The inventory is incomplete in this area, so the map tells us what a reviewer receives. Recall comes from the separately labeled tests above.</p></div></div>
+    <a class="study-explore" href="${media}explore/">
+      <img src="${media}explore-preview.jpg" alt="The 3D explorer: a side panel with recall, precision and a threshold slider beside a dark map of Memphis, where found obstacles stand as blue columns at their true heights." width="1440" height="900" loading="lazy">
+      <div><p class="eyebrow mono">Interactive</p><h3>Explore the results in 3D</h3><p>Fly over Memphis, Oklahoma City and Portland with every scored obstacle standing at its true height. Move the threshold to see which obstacles the system finds or misses, or switch to the Atlanta run I reviewed.</p><span class="button study-3d">Open the 3D explorer <span aria-hidden="true">↗</span></span><p class="study-note">Basemap © OpenStreetMap contributors, OpenMapTiles and OpenFreeMap.</p></div>
+    </a>
   </section>
 
   <section id="limits" class="study-section">
@@ -92,7 +97,7 @@ export function droneReport(project) {
     ${figure({file:'tradeoff.png',title:'Recall and false-alert density',alt:'Validation recall increases as the false-alert allowance grows.',caption:'A looser cutoff recovers more obstacles and increases the number of alerts to review.'})}
     </div></details>
   </section>
-  <footer class="study-links"><a class="button" href="${esc(project.demo)}">Extended report ↗</a><a class="text-link" href="${esc(project.code)}">Code and notebooks ↗</a><a class="text-link" href="${media}explore/">Explore the results in 3D ↗</a></footer>
+  <footer class="study-links"><a class="button study-3d" href="${media}explore/">Explore the results in 3D ↗</a><a class="button" href="${esc(project.demo)}">Extended report ↗</a><a class="text-link" href="${esc(project.code)}">Code and notebooks ↗</a></footer>
   </article>
   <dialog id="study-viewer" aria-labelledby="viewer-title"><header><h2 id="viewer-title"></h2><button type="button" data-close aria-label="Close figure">Close ×</button></header><div class="viewer-scroll" tabindex="0" aria-label="Enlarged figure"><div class="viewer-image"><img alt="Selected study figure"></div></div><p id="viewer-caption"></p><footer><button type="button" data-prev>← Previous</button><button type="button" data-zoom aria-pressed="false">Zoom in</button><button type="button" data-next>Next →</button></footer></dialog>`;
 }
