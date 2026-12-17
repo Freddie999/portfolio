@@ -67,9 +67,27 @@ export function droneReport(project) {
     ${figure({file:'held-out-recall.png',title:'Recall on three held-out aerial imagery tests',alt:'Fresh light-mast test 248 of 266, 93.2%. Tampa and south Atlanta 118 of 129, 91.5%. Memphis, Oklahoma City and Portland 198 of 209, 94.7%.',caption:'Each dot is the share of labeled obstacles found. Bars are 95% cluster-bootstrap intervals. The dashed line is the 90% target.'})}
     ${figure({file:'validation-precision-recall.png',id:'validation-precision-recall',title:'Precision–recall on validation scenes',alt:'Precision plotted against recall for 729 obstacles across five validation cities. Average precision is 0.951.',caption:'The circle marks the default threshold (98.9% precision, 89.0% recall). The square marks a looser threshold that found 23 more obstacles (96.3% precision, 92.2% recall).'})}
     </div>
-    <div class="study-map">
-    ${figure({file:'atlanta_map.jpg',title:'Every Atlanta alert, reviewed',alt:'Map of 165 confirmed places, 131 false alerts and two uncertain places in the Atlanta survey.',caption:'Orange dots are confirmed obstacles, crosses are false alerts, and gray circles are uncertain. Basemap © OpenStreetMap contributors.'})}
-    <div><h3>What does that mean across a city?</h3><p>I reviewed all <strong>298</strong> places flagged across 91 km² in Atlanta. I confirmed <strong>165</strong>, rejected <strong>131</strong>, and marked <strong>2</strong> uncertain. That is about <strong>55% precision</strong> and 1.4 false alerts per km².</p><p>The inventory is incomplete in this area, so the map tells us what a reviewer receives. Recall comes from the separately labeled tests above.</p></div></div>
+    <div class="study-cities">
+    <h3>What does that mean across a city?</h3>
+    <p class="narrative">Precision was <strong>96% in Memphis</strong> and <strong>55% in Atlanta</strong>, even though the detector raised false alerts at a similar rate in both. The difference is mostly how common tall obstacles were in the ground I tested.</p>
+    <div class="study-pair">
+    ${figure({file:'memphis_map.jpg',title:'Memphis: scenes around known obstacles',alt:'Map of the Memphis test with 69 obstacles found, two missed, three false alerts and 100 randomly placed scenes.',caption:'Orange dots are obstacles the detector found, white circles are the two it missed, and crosses are false alerts. Small gray squares are the random scenes. Basemap © OpenStreetMap contributors.'})}
+    ${figure({file:'atlanta_map.jpg',title:'Atlanta: one whole area, every alert reviewed',alt:'Map of 165 confirmed places, 131 false alerts and two uncertain places in the Atlanta survey.',caption:'Orange dots are confirmed obstacles, crosses are false alerts, and gray circles are uncertain. Basemap © OpenStreetMap contributors.'})}
+    </div>
+    <div class="study-table"><table>
+      <thead><tr><th scope="col"></th><th scope="col">Memphis</th><th scope="col">Atlanta</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Ground tested</th><td>176 small scenes, 1.4 km² in total: 76 at recorded obstacle sites and 100 at random</td><td>One continuous area of 91 km²</td></tr>
+        <tr><th scope="row">Real obstacles</th><td>Found 69 of 71 (97%)</td><td>Confirmed 165; the total is unknown</td></tr>
+        <tr><th scope="row">Real obstacles per km²</th><td>About 50</td><td>About 2 confirmed</td></tr>
+        <tr><th scope="row">False alerts</th><td>3</td><td>131, plus 2 uncertain</td></tr>
+        <tr><th scope="row">False alerts per km²</th><td>1.2 on the random scenes</td><td>1.4</td></tr>
+        <tr><th scope="row">Precision</th><td><strong>96%</strong></td><td><strong>55%</strong></td></tr>
+      </tbody>
+    </table></div>
+    <p class="narrative"><strong>Why the gap?</strong> Most Memphis alerts came from scenes picked around known obstacles, so most of them were real. Atlanta is closer to everyday use: a whole area where tall obstacles are rare, so a similar false-alert rate fills almost half the list. A reviewer there still checks 298 places instead of searching 91 km².</p>
+    <p class="study-note">Memphis had the highest recall of the three new test cities; Portland reached 94% and Oklahoma City 92%. The Memphis false-alert rate is a rough figure, based on one false alert in 0.8 km² of random scenes. Flagged structures that were real but missing from the Memphis answer key are left out of its counts. Atlanta’s inventory is incomplete, so I can’t measure recall there.</p>
+    </div>
     <a class="study-explore" href="${media}explore/">
       <img src="${media}explore-preview.jpg" alt="The 3D explorer: a side panel with recall, precision and a threshold slider beside a dark map of Memphis, where found obstacles stand as blue columns at their true heights." width="1440" height="900" loading="lazy">
       <div><p class="eyebrow mono">Interactive</p><h3>Explore the results in 3D</h3><p>Fly over Memphis, Oklahoma City and Portland with every scored obstacle standing at its true height. Move the threshold to see which obstacles the system finds or misses, or switch to the Atlanta run I reviewed.</p><span class="button study-3d">Open the 3D explorer <span aria-hidden="true">↗</span></span><p class="study-note">Basemap © OpenStreetMap contributors, OpenMapTiles and OpenFreeMap.</p></div>
