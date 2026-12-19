@@ -18,16 +18,28 @@ Open `http://localhost:8000`. Project content lives in `assets/projects.mjs`. `s
 
 ## Portfolio guide
 
-- **Quick guide:** retrieves and displays saved public portfolio facts with their source links. This mode is not a generated AI answer and requires no model download.
-- **AI chat:** runs Qwen2.5-1.5B-Instruct through WebLLM in a browser worker. A supported WebGPU browser and sufficient memory are required. The first model download is approximately 900 MB; the browser can cache it for later use. The q4f32 variant is used when shader-f16 is unavailable.
-- **Grounding:** project-specific questions retrieve the relevant project record. Other questions retrieve public background/contact facts. The model selects at most two relevant source passages using JSON output and bounded question history. Every selected ID is validated, and only the original authored source text is displayed. Model prose never becomes a biographical claim. The selection may still be incomplete or irrelevant; linked project sources remain authoritative.
-- **Voice:** the microphone button uses the browser's SpeechRecognition implementation. Recording starts only after a visitor clicks it and grants permission. A transcript is placed in the input for review; it is not submitted automatically. Some browsers use an external speech service for dictation. Read-aloud uses SpeechSynthesis and is opt-in, with a stop control.
-- **Privacy:** no API key, paid inference backend, chat database, analytics, or message-sending tool is included. Conversations remain in the current tab. The browser contacts the runtime/model hosts for downloads and potentially its speech provider for dictation. The assistant cannot act on Frederick's behalf.
-- **Runtime:** WebLLM is pinned to `0.2.86` in both the assistant and worker modules. If model/runtime hosts are unavailable or the browser lacks WebGPU, Quick guide remains usable. No AI capability is simulated.
+Visitors ask a question and get a short AI answer with links to the pages it came from.
+
+- **Service:** `chat-worker/` is a small Cloudflare Worker that runs Gemma 4 26B on Workers AI. It is meant to stay on Cloudflare's free plan, where going past the daily allowance returns an error instead of a bill. There is no API key in this repository.
+- **Grounding:** the model sees only the facts in `assets/knowledge.mjs` and `assets/projects.mjs`. The Worker rejects replies with numbers that aren't in those facts, code, years-of-experience or team-leadership claims, project rankings, or tools credited to Zipline that the site doesn't credit. These checks catch common mistakes, not every mistake, so answers link to their source pages.
+- **Saved answers:** greetings, work authorization, and pay always get a written answer. The same file answers common questions whenever the AI is unavailable, over its limit, or rejected by a check.
+- **Limits:** 6 questions a minute and 30 a day per visitor, and 300 a day in total. Only this site's pages can call the service from a browser.
+- **Privacy:** questions go to Cloudflare to be answered. The Worker doesn't log or store them. To count questions it keeps a salted hash of the visitor's address, deleted at 00:00 UTC.
+- **Voice:** dictation starts only after a click, and the transcript waits in the input for review. Some browsers use an external speech service. Read-aloud is opt-in.
+
+Try it locally with an [Ollama](https://ollama.com) model standing in for Cloudflare, then run the question set against it:
+
+```sh
+node chat-worker/dev.mjs qwen3.5:4b   # http://localhost:8787/portfolio/
+NO_LIMITS=1 node chat-worker/dev.mjs  # needed for the full question set
+node chat-worker/eval.mjs
+```
+
+The service runs at `https://portfolio-chat.freddie999.workers.dev`. Deploy changes from `chat-worker/` with `npx wrangler deploy`; the address is set as `CHAT_URL` in `assets/assistant.mjs`. While `CHAT_URL` is empty, visitors get the saved answers. Redeploy whenever the facts change.
 
 ## Checks
 
-The test suite checks project/source integrity, project-specific retrieval, out-of-scope questions, prompt/history bounds, generated local links, case-study routes, and image descriptions. Browser QA covers mobile and desktop layouts, navigation, domain filters, hiring-manager details, and actual local-model initialization and responses. No ambient microphone recording is needed for automated QA.
+The test suite checks project and source integrity, saved answers, the chat service's limits and reply checks, generated local links, case-study routes, and image descriptions. `chat-worker/eval.mjs` asks a running chat 25 visitor questions and checks the answers.
 
 ## Content and credits
 
@@ -35,4 +47,4 @@ Project descriptions preserve academic context, team attribution, results, and l
 
 The earlier visual direction was inspired by [Tarik Moody's portfolio](https://builds.tarikmoody.com/); this implementation, content, animation, and assistant are independently authored. No reference-site code, portrait, or project assets are copied. Historical theme copyright is preserved in [LICENSE.md](LICENSE.md).
 
-Model/runtime: [Qwen2.5](https://huggingface.co/mlc-ai/Qwen2.5-1.5B-Instruct-q4f16_1-MLC), [WebLLM](https://webllm.mlc.ai/). Typography uses system fonts with no external font requests.
+Chat model: [Gemma 4](https://ai.google.dev/gemma) on [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/). Typography uses system fonts with no external font requests.

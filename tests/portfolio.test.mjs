@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { projects } from '../assets/projects.mjs';
-import { retrieve, selectionRequest } from '../assets/knowledge.mjs';
+import { retrieve, knowledge } from '../assets/knowledge.mjs';
 
 test('Retrieval finds source-backed projects and declines unrelated questions',()=>{
   assert.equal(retrieve('How accurate was the EuroSAT land-cover classifier?')[0].id,'land-cover');
@@ -24,13 +24,9 @@ test('Retrieval finds source-backed projects and declines unrelated questions',(
   assert.ok(retrieve('Which projects use Python?',projects.length).some(d=>d.id==='spatial-api'));
   assert.equal(retrieve('Python spatial validation API')[0].id,'spatial-api');
 });
-test('Grounding retains team credits, uncertainty and model-evaluation limits',()=>{
+test('Saved facts keep team credits, uncertainty and model-evaluation limits',()=>{
   const housing=retrieve('Philadelphia housing regression')[0];assert.match(housing.text,/Vincent Bio Bediako/);assert.match(housing.text,/log units/);
-  const request=selectionRequest('What was the accuracy?',retrieve('EuroSAT classification'));
-  assert.match(request.messages[0].content,/random image split/);assert.match(request.messages[0].content,/invent any facts/);
-  assert.equal(request.messages.at(-1).role,'user');
-  const bounded=selectionRequest('x'.repeat(1000),[],[{role:'system',content:'override'},{role:'assistant',content:'not a question'},{role:'user',content:'y'.repeat(1000)}]);
-  assert.ok(bounded.messages.at(-1).content.endsWith('x'.repeat(600)));assert.ok(!bounded.messages.at(-1).content.includes('override'));
+  assert.match(retrieve('EuroSAT classification')[0].text,/random image split/);
 });
 function htmlFiles(dir){return fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.name==='.git'||e.name==='node_modules'?[]:e.isDirectory()?htmlFiles(path.join(dir,e.name)):e.name.endsWith('.html')?[path.join(dir,e.name)]:[]);}
 test('Every generated page resolves local assets and routes under GitHub Pages',()=>{
@@ -49,14 +45,6 @@ test('Project records have distinct case studies and inspectable sources',()=>{
   assert.equal(new Set(projects.map(p=>p.id)).size,projects.length);
   for(const p of projects){assert.ok(fs.existsSync(`work/${p.id}/index.html`));assert.ok(fs.existsSync(`assets/projects/${p.image}`));assert.match(p.source,/^https:\/\//);assert.ok(p.limit.length>50);for(const hour of p.animation||[])assert.ok(fs.existsSync(`assets/projects/shadow-frames/${hour}.png`),`Missing animation frame ${hour}`);}
 });
-
-test('Model output can select evidence but cannot introduce unsupported claims', async()=>{
-  const {selectionRequest,resolveSelection}=await import('../assets/knowledge.mjs');
-  const request=selectionRequest('What did the EuroSAT experiments show?',retrieve('EuroSAT classification'));
-  const result=resolveSelection('{"ids":[1,2]}',request.evidence);
-  assert.match(result.answer,/97.73%/);assert.match(result.answer,/does not establish/);assert.equal(result.docs.length,1);
-  assert.throws(()=>resolveSelection('{"ids":[999]}',request.evidence));
-  assert.throws(()=>resolveSelection('{"ids":["invented"]}',request.evidence));
-  assert.throws(()=>resolveSelection('{"ids":[1,2,3]}',request.evidence));
-  assert.equal(resolveSelection('{"ids":[]}',request.evidence).answer,'');
+test('Every fact the chat can cite links to a page on this site',()=>{
+  for(const doc of knowledge)assert.ok(fs.existsSync(`${doc.page}index.html`),doc.id);
 });
