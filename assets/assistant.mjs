@@ -1,4 +1,4 @@
-import { knowledge, savedAnswer, fixedAnswer } from './knowledge.mjs?v=chat-20261217';
+import { knowledge, savedAnswer, fixedAnswer } from './knowledge.mjs?v=chat-20261222';
 
 // The chat service in chat-worker/. Empty means it isn't deployed yet, so visitors get saved answers.
 const CHAT_URL = 'https://portfolio-chat.freddie999.workers.dev';

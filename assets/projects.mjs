@@ -95,6 +95,19 @@ export const projects = [
     source: 'https://freddie999.github.io/story-map-project/'
   },
   {
+    id: 'assembly-connect', title: 'Community reporting for Accra', short: 'Report a problem once. Follow what happens next.',
+    domain: 'Engineering', type: 'Academic project', tools: ['JavaScript', 'Vue', 'MapLibre', 'Firebase'],
+    image: 'assembly-connect.jpg', alt: 'Assembly Connect: a list of community reports beside a map of the Accra Metropolitan Assembly pilot area, with report markers coloured by status.',
+    summary: 'A community reporting app where Accra residents map blocked drains, uncollected waste, and damaged drain covers, add evidence, and follow reviewer updates.',
+    question: 'How can residents report a neighborhood problem once, check whether someone has already reported it, and follow what happens next?',
+    approach: 'Built for my JavaScript for Planners course with Vue, MapLibre, and Cloud Firestore. Residents place a report by landmark search, map tap, coordinates, or device location. Turf checks the pilot boundary and lists open reports of the same type within 200 metres before submission. Others can add observations and photos, mark that a problem affects them too, and follow a report. A reviewer role assigns a team, priority, and status through create-only review records that Firestore rules protect.',
+    result: 'A working prototype on GitHub Pages with Firebase sign-in and shared reports, plus a browser-only mode. Photos are redrawn as small JPEGs to strip embedded metadata. Checks covered screen widths from 320 to 1,360 pixels, keyboard navigation, accessibility scans, a failed save and retry, and rules that deny residents reviewer writes.',
+    limit: 'A class prototype with no assembly partnership: reports are not sent to the Accra Metropolitan Assembly, and the eight sample reports are fictional. The pilot boundary is traced from a 2023 drainage map, so it is approximate. A support count measures participation, not urgency.',
+    role: 'Proposal, wireframes, Vue interface, map and report flows, Firestore data model and security rules, and testing.',
+    demo: 'https://freddie999.github.io/engagement-project/', code: 'https://github.com/Freddie999/engagement-project',
+    source: 'https://github.com/Freddie999/engagement-project'
+  },
+  {
     id: 'land-cover', title: 'Reading the landscape', short: 'Ten classes. Five experiments.',
     domain: 'Machine learning', type: 'Academic project', tools: ['Python', 'PyTorch', 'CNN'],
     image: 'land-cover.png', alt: 'Held-out confusion matrix for ten EuroSAT land-cover classes.',

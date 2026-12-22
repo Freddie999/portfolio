@@ -1,4 +1,4 @@
-import './assistant.mjs?v=chat-20261217';
+import './assistant.mjs?v=chat-20261222';
 const menu = document.querySelector('.menu-toggle');
 menu?.addEventListener('click', () => {
   const expanded = menu.getAttribute('aria-expanded') === 'true';

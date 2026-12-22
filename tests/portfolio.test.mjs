@@ -21,6 +21,8 @@ test('Retrieval finds source-backed projects and declines unrelated questions',(
   assert.equal(retrieve('Tell me about Zipline experience')[0].id,'background');
   assert.equal(retrieve('How can I contact Frederick?')[0].id,'contact');
   assert.equal(retrieve('Explain quantum entanglement and neutron stars').length,0);
+  assert.equal(retrieve('Tell me about Assembly Connect')[0].id,'assembly-connect');
+  assert.ok(retrieve('Which projects use Vue?',projects.length).some(d=>d.id==='assembly-connect'));
   assert.ok(retrieve('Which projects use Python?',projects.length).some(d=>d.id==='spatial-api'));
   assert.equal(retrieve('Python spatial validation API')[0].id,'spatial-api');
 });

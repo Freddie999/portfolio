@@ -1,4 +1,4 @@
-import { projects } from './projects.mjs?v=chat-20261217';
+import { projects } from './projects.mjs?v=chat-20261222';
 
 export const email = 'frederick.abalo@icloud.com';
 // `page` is the site path each chat answer links to.
@@ -31,6 +31,7 @@ export function retrieve(question, limit = 3) {
     ['poverty-prediction', /poverty.predict|predict.*poverty|feature engineering|ppa.*(?:4|four)|public policy analytics.*(?:4|four)/i],
     ['poverty-change', /poverty|acs|sampling uncertainty/i],
     ['housing-values', /housing|house values|house prices|regression/i],
+    ['assembly-connect', /assembly.connect|engagement.project|community.report|civic|blocked.drain|uncollected.waste|drain.cover|firebase|firestore|\bvue\b/i],
     ['spatial-api', /validation api|spatial.api|geojson validation|fastapi/i]
   ].filter(([, pattern]) => pattern.test(question)).map(([id]) => id);
   if (namedProjects.length) return knowledge.filter(d => namedProjects.includes(d.id)).map(d => ({...d, score: 100})).slice(0, limit);
