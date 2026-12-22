@@ -46,7 +46,6 @@ export function droneReport(project) {
     <h3>Detection examples by class</h3>
     <p class="narrative">In Atlanta I confirmed 165 obstacle locations. The class counts below refer to that survey. For the substation, I show a validation scene where the entire yard fits in one image.</p>
     <div class="study-gallery">${examples.map(([file,title,alt,caption])=>figure({file,title,alt,caption,detectionCrop:true})).join('\n')}</div>
-    <p class="study-note">Aerial imagery © Nearmap. The crops retain the original image resolution.</p>
   </section>
 
   <section id="method" class="study-section">
