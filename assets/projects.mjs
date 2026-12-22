@@ -96,7 +96,7 @@ export const projects = [
   },
   {
     id: 'assembly-connect', title: 'Community reporting for Accra', short: 'Report a problem once. Follow what happens next.',
-    domain: 'Engineering', type: 'Academic project', tools: ['JavaScript', 'Vue', 'MapLibre', 'Firebase'],
+    domain: 'Mapping', type: 'Academic project', tools: ['JavaScript', 'Vue', 'MapLibre', 'Firebase'],
     image: 'assembly-connect.jpg', alt: 'Assembly Connect: a list of community reports beside a map of the Accra Metropolitan Assembly pilot area, with report markers coloured by status.',
     summary: 'A community reporting app where Accra residents map blocked drains, uncollected waste, and damaged drain covers, add evidence, and follow reviewer updates.',
     question: 'How can residents report a neighborhood problem once, check whether someone has already reported it, and follow what happens next?',
